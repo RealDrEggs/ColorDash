@@ -17,7 +17,6 @@ var player_super_jump: PlayerSuperJump
 var player_wall_jump: PlayerWallJump
 var player_collision: PlayerCollision
 var player_grab: PlayerGrab
-var player_bounce: PlayerBounce
 var player_posture: PlayerPosture
 var player_platform: PlayerPlatformMotion
 var player_swim: PlayerSwim
@@ -162,7 +161,6 @@ func _build_movement_runtime() -> void:
 	player_wall_jump = PlayerWallJump.new()
 	player_collision = PlayerCollision.new()
 	player_grab = PlayerGrab.new()
-	player_bounce = PlayerBounce.new()
 
 	movement_state.Dashes = (player.MaxDashes)
 
@@ -199,8 +197,6 @@ func _build_movement_runtime() -> void:
 	player_grab.setup(
 		player, self, movement_state, player_collision, player_jump, player_dash, player_wall_jump
 	)
-
-	player_bounce.setup(player, self, movement_state, player_grab)
 
 
 func _update_timers(delta: float) -> void:
@@ -342,7 +338,6 @@ func dispose() -> void:
 		player_super_jump,
 		player_wall_jump,
 		player_grab,
-		player_bounce,
 		player_swim
 	]:
 		if component != null:
