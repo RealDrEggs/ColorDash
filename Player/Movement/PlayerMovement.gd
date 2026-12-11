@@ -18,7 +18,6 @@ var player_wall_jump: PlayerWallJump
 var player_collision: PlayerCollision
 var player_grab: PlayerGrab
 var player_bounce: PlayerBounce
-var player_vine: PlayerVine
 var player_posture: PlayerPosture
 var player_platform: PlayerPlatformMotion
 var player_swim: PlayerSwim
@@ -60,8 +59,6 @@ func update(delta: float) -> void:
 	if not movement_enabled:
 		return
 
-	player_vine.update_grace(delta)
-
 	_update_timers(delta)
 
 	if movement_state.Speed.y >= 0.0:
@@ -92,13 +89,6 @@ func update(delta: float) -> void:
 	player_collision.update_wall_speed_retention(delta)
 	player_grab.update_hop()
 
-	# Held grab can catch a vine during ordinary movement or an active dash.
-	if (
-		movement_state.StateMachineState in [player.StNormal, player.StDash]
-		and player_vine.CanGrab()
-	):
-		transition_to(player_vine.StartGrab(), &"VINE_GRAB")
-
 	player_move.remember_air_motion(delta)
 	var requested_state := movement_state.StateMachineState
 	match movement_state.StateMachineState:
@@ -110,9 +100,6 @@ func update(delta: float) -> void:
 
 		player.StDash:
 			requested_state = player_dash.DashUpdate(delta)
-
-		player.StVine:
-			requested_state = player_vine.VineUpdate(delta)
 
 		player.StSwim:
 			requested_state = player_swim.update(delta)
@@ -157,8 +144,6 @@ func update(delta: float) -> void:
 
 
 func _build_movement_runtime() -> void:
-	if player_vine != null:
-		player_vine.ForceDetach(false)
 	if player_posture != null:
 		player_posture.reset()
 	var exit_bridge := player.get_ejection_bridge()
@@ -178,7 +163,6 @@ func _build_movement_runtime() -> void:
 	player_collision = PlayerCollision.new()
 	player_grab = PlayerGrab.new()
 	player_bounce = PlayerBounce.new()
-	player_vine = PlayerVine.new()
 
 	movement_state.Dashes = (player.MaxDashes)
 
@@ -217,8 +201,6 @@ func _build_movement_runtime() -> void:
 	)
 
 	player_bounce.setup(player, self, movement_state, player_grab)
-
-	player_vine.setup(player, self, movement_state, player_dash)
 
 
 func _update_timers(delta: float) -> void:
@@ -276,7 +258,6 @@ func _update_timers(delta: float) -> void:
 func _update_public_state_events() -> void:
 	if (
 		movement_state.StateMachineState == player.StClimb
-		or movement_state.StateMachineState == player.StVine
 		or movement_state.StateMachineState == player.StSwim
 	):
 		return
@@ -362,7 +343,6 @@ func dispose() -> void:
 		player_wall_jump,
 		player_grab,
 		player_bounce,
-		player_vine,
 		player_swim
 	]:
 		if component != null:
