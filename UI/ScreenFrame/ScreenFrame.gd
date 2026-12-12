@@ -10,7 +10,7 @@ extends CanvasLayer
 ## (frame 8, line 1 -> 7 border pixels + 1 line pixel).
 ##
 ## Tweak it by opening res://UI/ScreenFrame/ScreenFrame.tscn (it previews in
-## the editor). From code: `ScreenFrame.visible = false` hides it.
+## the editor; the autoload itself only shows at runtime). From code: `ScreenFrame.visible = false` hides it.
 ## It is an overlay: the outer frame_width * pixel_size screen pixels of the
 ## game view are covered.
 
@@ -43,6 +43,12 @@ extends CanvasLayer
 
 
 func _ready() -> void:
+	# @tool is only for previewing ScreenFrame.tscn. Godot also runs @tool
+	# autoloads inside the editor, where this layer would draw over the whole
+	# editor UI (inspector included), so the autoloaded copy stays hidden there.
+	if Engine.is_editor_hint() and get_tree().edited_scene_root != self:
+		visible = false
+		return
 	_apply()
 
 
