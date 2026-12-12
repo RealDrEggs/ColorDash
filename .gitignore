@@ -1,3 +1,12 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Exported game builds (made from Project > Export)
+Builds/
+
+# Godot export templates (~1 GB; install via Editor > Manage Export Templates)
+export_templates/
+
+# Temporary scene files Godot sometimes leaves behind after a crash
+*.tmp
