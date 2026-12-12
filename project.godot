@@ -24,6 +24,7 @@ Camera="res://Camera/Camera.tscn"
 PlayerLocator="*res://Player/Services/PlayerLocator.gd"
 RunControls="*res://UI/RunControls.gd"
 MovementDebug="*res://UI/MovementDebug.gd"
+ScreenFrame="*res://UI/ScreenFrame/ScreenFrame.tscn"
 
 [display]
 
