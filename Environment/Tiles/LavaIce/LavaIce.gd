@@ -2,8 +2,8 @@ extends TileMapLayer
 ## Same painted tiles: blue player = ice, yellow/red player = lethal lava.
 
 var _lava := false
-const SURFACE_SHADER := preload("res://Environment/Tiles/SlipperyTerrain/IceGlint.gdshader")
-const HIDDEN_SHADER := preload("res://Environment/Tiles/SlipperyTerrain/HiddenSurface.gdshader")
+const SURFACE_SHADER := preload("res://Environment/Tiles/LavaIce/IceGlint.gdshader")
+const HIDDEN_SHADER := preload("res://Environment/Tiles/LavaIce/HiddenSurface.gdshader")
 const LAVA_SCENE := preload("res://Environment/Tiles/Lava/Lava.tscn")
 var _surface_material: ShaderMaterial
 var _hidden_material: ShaderMaterial
@@ -16,7 +16,7 @@ var _lava_visual: TileMapLayer
 @export var ice_glint_color := Color(0.92, 1.0, 1.0, 0.70)
 
 @export_group("Rising Surface")
-## Disabled by default. Enable this on a level's SlipperyTerrain instance.
+## Disabled by default. Enable this on a level's LavaIce instance.
 @export var rises: bool = false
 @export_range(0.0, 10.0, 0.05) var rise_delay: float = 1.0
 @export_range(1.0, 120.0, 1.0) var rise_speed: float = 12.0
