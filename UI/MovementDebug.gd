@@ -55,8 +55,6 @@ func _refresh() -> void:
 		state_name = "CLIMB"
 	elif state.StateMachineState == player.StDash:
 		state_name = "DASH"
-	elif state.StateMachineState == player.StVine:
-		state_name = "VINE"
 	elif state.StateMachineState == player.StSwim:
 		state_name = "SWIM"
 	_label.text = "STATE: %s\nH SPEED: %d\nV SPEED: %d" % [

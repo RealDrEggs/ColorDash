@@ -1,6 +1,6 @@
 # Water
 
-Run res://Levels/WaterGym.tscn to try the pool, surface jumping, swimming and water dashes.
+Run res://Levels/_Archive/WaterGym.tscn to try the pool, surface jumping, swimming and water dashes.
 
 To place a pool:
 1. Drag res://Environment/Water/Water.tscn into the individual level.

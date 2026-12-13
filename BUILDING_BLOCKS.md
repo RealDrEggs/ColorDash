@@ -18,7 +18,6 @@ Drag these scenes from Godot's FileSystem into your level. TileMap layers start 
 | Neutral spikes | `res://Environment/Tiles/Spikes/NormalSpikes.tscn` |
 | Yellow spikes | `res://Environment/Tiles/Spikes/YellowSpikes.tscn` |
 | Blue spikes | `res://Environment/Tiles/Spikes/BlueSpikes.tscn` |
-| Swinging vine | `res://Levels/Vine/Vine.tscn` |
 | Strawberry | `res://Collectibles/Strawberry/Strawberry.tscn` |
 
 For native smart terrain, select **TileMap > Terrains**, choose **Snow**, **Grass**, **Dirt**, **Wood** or **Stone**, and paint with **Connect**. Each brush stays its own material. Color blocks, spikes, and crumble platforms use their own TileMap brushes.

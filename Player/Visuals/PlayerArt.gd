@@ -156,7 +156,7 @@ func _movement_animation(state: PlayerMovementState) -> StringName:
 		return &"dash"
 	if state.StateMachineState == player.StSwim:
 		return &"jump"
-	if state.StateMachineState in [player.StClimb, player.StVine]:
+	if state.StateMachineState == player.StClimb:
 		return &"wall_slide"
 	# Horizontal collision zeroes Speed on only the ticks that attempt a whole
 	# pixel step. Subpixel acceleration between those ticks is not actual walking.

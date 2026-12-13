@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ccucd07oikv23" path="res://Camera/RoomBounds.tscn" id="1_jh21y"]
 [ext_resource type="PackedScene" path="res://Environment/Tiles/SolidTerrain.tscn" id="3_yf2ra"]
 [ext_resource type="Texture2D" uid="uid://u5xc7cip70vv" path="res://Environment/Tiles/SolidTerrain.svg" id="4_3rr2x"]
-[ext_resource type="PackedScene" uid="uid://bjbe14kk5kisy" path="res://Environment/Tiles/SlipperyTerrain/SlipperyTerrain.tscn" id="5_wiexd"]
+[ext_resource type="PackedScene" uid="uid://bjbe14kk5kisy" path="res://Environment/Tiles/LavaIce/LavaIce.tscn" id="5_wiexd"]
 [ext_resource type="PackedScene" path="res://Player/Respawn/Spawn.tscn" id="7_ddm4p"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_031a7"]
@@ -18,7 +18,7 @@ physics_layer_0/collision_layer = 2
 physics_layer_0/collision_mask = 0
 sources/0 = SubResource("TileSetAtlasSource_031a7")
 
-[node name="SlipperyTerrainGym" type="Node2D" unique_id=68982098]
+[node name="LavaIceGym" type="Node2D" unique_id=68982098]
 
 [node name="CameraBounds" parent="." unique_id=1739272792 instance=ExtResource("1_jh21y")]
 room_size = Vector2(960, 180)

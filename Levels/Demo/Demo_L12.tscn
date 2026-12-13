@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ccucd07oikv23" path="res://Camera/RoomBounds.tscn" id="1_nspbm"]
 [ext_resource type="PackedScene" path="res://Player/Respawn/Spawn.tscn" id="2_18jck"]
 [ext_resource type="PackedScene" uid="uid://grgh3ymrhlkn" path="res://Environment/Tiles/Terrain/Terrain.tscn" id="3_hnnux"]
-[ext_resource type="PackedScene" uid="uid://bjbe14kk5kisy" path="res://Environment/Tiles/SlipperyTerrain/SlipperyTerrain.tscn" id="3_jnyl8"]
+[ext_resource type="PackedScene" uid="uid://bjbe14kk5kisy" path="res://Environment/Tiles/LavaIce/LavaIce.tscn" id="3_jnyl8"]
 [ext_resource type="PackedScene" path="res://Color/PaintedBlocks/YellowBlocks.tscn" id="4_2bwuc"]
 [ext_resource type="PackedScene" path="res://Color/PaintedBlocks/BlueBlocks.tscn" id="5_7yyko"]
 [ext_resource type="PackedScene" uid="uid://bioi21x85htu3" path="res://Environment/Tiles/Spikes/NormalSpikes.tscn" id="6_rx0jh"]
@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" uid="uid://pgtc0j8d1or0" path="res://Environment/Tiles/TemporaryPlatforms/TemporaryPlatforms.tscn" id="9_nxw5p"]
 [ext_resource type="PackedScene" path="res://Environment/Tiles/OneWayPlatforms/OneWayPlatforms.tscn" id="10_37buw"]
 [ext_resource type="PackedScene" uid="uid://bqyha8fh5xjur" path="res://Collectibles/Strawberry/Strawberry.tscn" id="12_ilon2"]
-[ext_resource type="Texture2D" uid="uid://d35fr1f2rwtrp" path="res://Levels/CHAPTER1Part2/Screenshot 2026-11-04 204256.png" id="13_7ueqf"]
 [ext_resource type="Shader" uid="uid://oqb5nxm3obm6" path="res://Shaders/Snow.gdshader" id="14_1i54k"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_neaad"]
@@ -40,7 +39,7 @@ position = Vector2(248, 168)
 
 [node name="Environment" type="Node2D" parent="." unique_id=729875490]
 
-[node name="SlipperyTerrain" parent="Environment" unique_id=451710337 instance=ExtResource("3_jnyl8")]
+[node name="LavaIce" parent="Environment" unique_id=451710337 instance=ExtResource("3_jnyl8")]
 position = Vector2(287.7182, 163.0297)
 tile_map_data = PackedByteArray("AADy/wAAAAAAAAAAAADx/wAAAAAAAAAAAADw/wAAAAAAAAAAAADv/wAAAAAAAAAAAADu/wAAAAAAAAAAAADt/wAAAAAAAAAAAADs/wAAAAAAAAAAAADr/wAAAAAAAAAAAAA=")
 
@@ -74,12 +73,6 @@ tile_map_data = PackedByteArray("AAAYABYAAAAAAAAAAAAZABYAAAABAAAAAAAaABYAAAABAAA
 
 [node name="Strawberry" parent="Environment" unique_id=1273741383 instance=ExtResource("12_ilon2")]
 position = Vector2(56, 152)
-
-[node name="Screenshot20261104204256" type="Sprite2D" parent="." unique_id=330386]
-visible = false
-position = Vector2(158.6875, 92.5625)
-scale = Vector2(0.16759738, 0.16948566)
-texture = ExtResource("13_7ueqf")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=2000448932]
 z_index = 100

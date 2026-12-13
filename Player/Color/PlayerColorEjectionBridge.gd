@@ -333,7 +333,7 @@ func _play_ejection_hitstop(duration: float) -> void:
 	var controller := system.get_node_or_null("HitstopController") as HitstopController
 	if controller == null:
 		return
-	# Dash/vine hitstop currently owns its own time-scale restore. Let it
+	# Dash hitstop currently owns its own time-scale restore. Let it
 	# finish first so overlapping effects cannot leave the world frozen.
 	while not controller.is_hitstop_active and is_zero_approx(Engine.time_scale):
 		await get_tree().process_frame

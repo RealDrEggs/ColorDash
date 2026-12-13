@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://Environment/Tiles/Spikes/BlueSpikes.tscn" id="8_h7mts"]
 [ext_resource type="PackedScene" uid="uid://pgtc0j8d1or0" path="res://Environment/Tiles/TemporaryPlatforms/TemporaryPlatforms.tscn" id="9_crai0"]
 [ext_resource type="PackedScene" path="res://Environment/Tiles/OneWayPlatforms/OneWayPlatforms.tscn" id="10_j3cm0"]
-[ext_resource type="Texture2D" uid="uid://d35fr1f2rwtrp" path="res://Levels/CHAPTER1Part2/Screenshot 2026-11-04 204256.png" id="11_5mtl0"]
 [ext_resource type="Shader" uid="uid://oqb5nxm3obm6" path="res://Shaders/Snow.gdshader" id="12_v1vfo"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hlp16"]
@@ -30,13 +29,6 @@ shader_parameter/cell_size = 92.0
 shader_parameter/snow_color = Color(1, 1, 1, 0.5411765)
 
 [node name="Demo_l3" type="Node2D" unique_id=1317421418]
-
-[node name="Screenshot20261104204256" type="Sprite2D" parent="." unique_id=1710351997]
-visible = false
-position = Vector2(159.9878, 91.54183)
-rotation = 3.1415927
-scale = Vector2(0.16626339, -0.16902019)
-texture = ExtResource("11_5mtl0")
 
 [node name="CameraBounds" parent="." unique_id=193190590 instance=ExtResource("1_xqh2y")]
 

@@ -17,8 +17,6 @@ func setup(
 
 
 func update(delta: float) -> int:
-	if movement.player_vine.try_release_jump():
-		return player.StNormal
 	var exit_bridge := player.get_ejection_bridge()
 	if exit_bridge != null and exit_bridge.try_exit_jump():
 		return player.StNormal
