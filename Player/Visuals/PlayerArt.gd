@@ -154,7 +154,7 @@ func _movement_animation(state: PlayerMovementState) -> StringName:
 		return &"jump"
 	if state.StateMachineState == player.StDash:
 		return &"dash"
-	if state.StateMachineState == player.StSwim:
+	if state.StateMachineState in [player.StSwim, player.StTether]:
 		return &"jump"
 	if state.StateMachineState == player.StClimb:
 		return &"wall_slide"

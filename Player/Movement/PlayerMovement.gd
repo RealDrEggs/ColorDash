@@ -17,6 +17,7 @@ var player_super_jump: PlayerSuperJump
 var player_wall_jump: PlayerWallJump
 var player_collision: PlayerCollision
 var player_grab: PlayerGrab
+var player_tether: PlayerTether
 var player_posture: PlayerPosture
 var player_platform: PlayerPlatformMotion
 var player_swim: PlayerSwim
@@ -58,6 +59,7 @@ func update(delta: float) -> void:
 	if not movement_enabled:
 		return
 
+	player_tether.update_timers(delta)
 	_update_timers(delta)
 
 	if movement_state.Speed.y >= 0.0:
@@ -88,6 +90,12 @@ func update(delta: float) -> void:
 	player_collision.update_wall_speed_retention(delta)
 	player_grab.update_hop()
 
+	# ColorTether: matching colour inside an anchor's radius attaches (no button).
+	if movement_state.StateMachineState in [player.StNormal, player.StDash]:
+		var anchor := player_tether.find_candidate()
+		if anchor != null:
+			transition_to(player_tether.StartTether(anchor), &"TETHER")
+
 	player_move.remember_air_motion(delta)
 	var requested_state := movement_state.StateMachineState
 	match movement_state.StateMachineState:
@@ -99,6 +107,9 @@ func update(delta: float) -> void:
 
 		player.StDash:
 			requested_state = player_dash.DashUpdate(delta)
+
+		player.StTether:
+			requested_state = player_tether.TetherUpdate(delta)
 
 		player.StSwim:
 			requested_state = player_swim.update(delta)
@@ -143,6 +154,8 @@ func update(delta: float) -> void:
 
 
 func _build_movement_runtime() -> void:
+	if player_tether != null:
+		player_tether.ForceDetach()
 	if player_posture != null:
 		player_posture.reset()
 	var exit_bridge := player.get_ejection_bridge()
@@ -161,6 +174,7 @@ func _build_movement_runtime() -> void:
 	player_wall_jump = PlayerWallJump.new()
 	player_collision = PlayerCollision.new()
 	player_grab = PlayerGrab.new()
+	player_tether = PlayerTether.new()
 
 	movement_state.Dashes = (player.MaxDashes)
 
@@ -197,6 +211,8 @@ func _build_movement_runtime() -> void:
 	player_grab.setup(
 		player, self, movement_state, player_collision, player_jump, player_dash, player_wall_jump
 	)
+
+	player_tether.setup(player, self, movement_state, player_dash)
 
 
 func _update_timers(delta: float) -> void:
@@ -254,6 +270,7 @@ func _update_timers(delta: float) -> void:
 func _update_public_state_events() -> void:
 	if (
 		movement_state.StateMachineState == player.StClimb
+		or movement_state.StateMachineState == player.StTether
 		or movement_state.StateMachineState == player.StSwim
 	):
 		return
@@ -338,6 +355,7 @@ func dispose() -> void:
 		player_super_jump,
 		player_wall_jump,
 		player_grab,
+		player_tether,
 		player_swim
 	]:
 		if component != null:

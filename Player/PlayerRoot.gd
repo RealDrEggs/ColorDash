@@ -10,6 +10,7 @@ const StClimb: int = 1
 const StDash: int = 2
 # 3 was StVine (removed; see branch mechanic/vine-swing). Not reused so IDs stay stable.
 const StSwim: int = 4
+const StTether: int = 5
 
 #endregion
 
@@ -202,6 +203,48 @@ const StSwim: int = 4
 @export var DodgeSlideSpeedMult: float = 1.2
 
 @export_range(0.0, 0.2, 0.005) var DashHitstopTime: float = 0.05
+
+#endregion
+
+#region Tether
+
+@export_group("Tether")
+
+## Speed along the circle every orbit settles to (px/s).
+@export var TetherOrbitSpeed: float = 120.0
+
+## How fast the orbit speed approaches its target (px/s per second).
+@export var TetherAccel: float = 700.0
+
+## Entry speed is capped so huge incoming speed can't fling the orbit.
+@export var TetherMaxEntrySpeed: float = 240.0
+
+## Orbits never get tighter than this (px), even if attached near the centre.
+@export var TetherMinRadius: float = 8.0
+
+## On: Jump lets go of the tether. Off: Jump is ignored while tethered and
+## only swapping colour (or dashing) lets go.
+@export var TetherJumpReleases: bool = true
+
+## What Dash does while tethered.
+## BREAK_OUT: let go and do a normal dash.
+## SPEED_UP: stay tethered, spend the dash, orbit gets a burst of speed.
+## IGNORE: nothing happens.
+@export_enum("BREAK_OUT", "SPEED_UP", "IGNORE") var TetherDashMode: int = 0
+
+## Speed added to the orbit by a SPEED_UP dash (px/s). It eases back to
+## TetherOrbitSpeed at TetherAccel, so lower TetherAccel = longer burst.
+@export var TetherDashBoost: float = 160.0
+
+## Extra upward speed when jumping off (added to the normal jump speed).
+@export var TetherJumpBoostY: float = -40.0
+
+## Horizontal exit speed cap when leaving the tether.
+@export var TetherExitMaxX: float = 180.0
+
+## After leaving an anchor it can't re-grab you for this long (s).
+## Swapping colour away and back clears it, so a re-grab can be deliberate.
+@export var TetherRegrabLockTime: float = 1.0
 
 #endregion
 
