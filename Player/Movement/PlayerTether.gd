@@ -11,6 +11,9 @@ class_name PlayerTether
 ##   (e.g. above it moving right = clockwise, below it moving right =
 ##   counter-clockwise). Not moving / moving straight at it: facing decides
 ##   (facing right = clockwise).
+## - For TetherDirectionGraceTime after attaching, held direction overrides
+##   that: it acts like a push on a lever around the anchor (right while below
+##   the centre line = counter-clockwise, under; right while above = clockwise).
 ## - Speed: starts at the entry speed along the circle, then approaches
 ##   TetherOrbitSpeed at a fixed rate, so every orbit settles to the same speed.
 ##   Directional input has no effect while tethered.
@@ -29,6 +32,7 @@ var _angle := 0.0
 var _direction := 1.0          # +1 clockwise on screen, -1 counter-clockwise
 var _speed := 0.0              # along the circle, px/s
 var _blocked_frames := 0
+var _direction_grace := 0.0
 var _regrab_lock_timer := 0.0
 var _last_color := -1
 var _locked: WeakRef
@@ -110,9 +114,13 @@ func StartTether(anchor: ColorTether) -> int:
 		_direction = 1.0 if state.Facing >= 0 else -1.0
 	else:
 		_direction = signf(cross)
-	_speed = absf(velocity.dot(_tangent()))
-	_speed = minf(_speed, player.TetherMaxEntrySpeed)
+	# All incoming momentum is redirected along the circle (not just the part
+	# already tangent to it), so high-speed entries keep their speed and then
+	# bleed it off toward TetherOrbitSpeed in TetherUpdate.
+	_speed = minf(velocity.length(), player.TetherMaxEntrySpeed)
 	_blocked_frames = 0
+	_direction_grace = player.TetherDirectionGraceTime
+	_apply_direction_input()
 
 	movement.player_posture.set_ducking(false)
 	movement.player_grab.cancel_hop()
@@ -140,6 +148,48 @@ func StartTether(anchor: ColorTether) -> int:
 	state.movement_phase = &"TETHER"
 	movement.emit_movement_state(&"TETHER")
 	return player.StTether
+
+
+## During the grace window, held input picks the direction: the sign of the
+## torque a push in that direction would apply around the anchor. Only the sign
+## matters, so being even slightly below the centre line while holding right
+## still swings underneath. No input (or pushing straight at the anchor) keeps
+## the momentum-based choice.
+func _apply_direction_input() -> void:
+	if _direction_grace <= 0.0:
+		return
+	var input := Vector2(state.moveX, state.moveY)
+	if input == Vector2.ZERO:
+		return
+	var offset := _center() - active.global_position
+	var cross := offset.x * input.y - offset.y * input.x
+	if absf(cross) < 0.5:   # pushing (almost) straight along the radius
+		return
+	_direction = signf(cross)
+
+
+## Speed along the circle (px/s) while attached, for debug readouts.
+func get_swing_speed() -> float:
+	return _speed if is_instance_valid(active) else 0.0
+
+
+## How letting go right now would play out, from the swing speed:
+## NORMAL (at/below TetherOrbitSpeed): capped exit, TetherJumpBoostY.
+## FAST (above orbit speed, below DashSpeed): capped exit, TetherFastJumpBoostY.
+## ZOOM (DashSpeed or more): full swing speed carried out, TetherFastJumpBoostY.
+func get_release_tier() -> StringName:
+	if _speed >= player.DashSpeed:
+		return &"ZOOM"
+	if _speed > player.TetherOrbitSpeed + 0.5:
+		return &"FAST"
+	return &"NORMAL"
+
+
+## Rotation rate (degrees/s, + = clockwise) while attached, for debug readouts.
+func get_rotation_speed_deg() -> float:
+	if not is_instance_valid(active) or _radius <= 0.0:
+		return 0.0
+	return rad_to_deg(_direction * _speed / _radius)
 
 
 ## Unit vector along the circle in the current direction of travel.
@@ -171,8 +221,12 @@ func TetherUpdate(delta: float) -> int:
 	elif state.dash_pressed and player.TetherDashMode != 0:
 		movement.player_input.consume_dash()
 
-	# Input does not affect the orbit: it always settles to one fixed speed.
-	_speed = move_toward(_speed, player.TetherOrbitSpeed, player.TetherAccel * delta)
+	_apply_direction_input()
+	_direction_grace = maxf(0.0, _direction_grace - delta)
+
+	# Outside the direction grace window, input does not affect the orbit: it always settles to one fixed speed.
+	var rate := player.TetherOverspeedDecel if _speed > player.TetherOrbitSpeed else player.TetherAccel
+	_speed = move_toward(_speed, player.TetherOrbitSpeed, rate * delta)
 
 	var next_angle := _angle + _direction * _speed / _radius * delta
 	var goal := active.global_position + Vector2.from_angle(next_angle) * _radius - _center_offset()
@@ -210,13 +264,19 @@ func ForceDetach() -> int:
 
 
 func _release(with_jump: bool) -> int:
+	var tier := get_release_tier()
 	var exit := _tangent() * _speed
-	exit.x = clampf(exit.x, -player.TetherExitMaxX, player.TetherExitMaxX)
+	# NORMAL / FAST: horizontal exit is capped. ZOOM: keep the full swing speed.
+	if tier != &"ZOOM" and player.TetherExitMaxX > 0.0:
+		exit.x = clampf(exit.x, -player.TetherExitMaxX, player.TetherExitMaxX)
+	var boost := player.TetherJumpBoostY if tier == &"NORMAL" else player.TetherFastJumpBoostY
 	_clear()
 	state.Speed = exit
+	# A swing grazing the floor refreshes coyote time; don't carry it off the swing.
+	state.jumpGraceTimer = 0.0
 	if with_jump:
 		movement.player_input.consume_jump()
-		state.Speed.y = minf(state.Speed.y, player.JumpSpeed) + player.TetherJumpBoostY
+		state.Speed.y = minf(state.Speed.y, player.JumpSpeed) + boost
 		state.varJumpSpeed = state.Speed.y
 		state.varJumpTimer = player.VarJumpTime
 		state.AutoJump = false
@@ -234,4 +294,5 @@ func _clear() -> void:
 		active.start_lock(player.TetherRegrabLockTime)
 		_locked = weakref(active)
 	active = null
+	_direction_grace = 0.0
 	_regrab_lock_timer = player.TetherRegrabLockTime

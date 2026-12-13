@@ -343,6 +343,8 @@ shape = SubResource("RectangleShape2D_h0t15")
 [node name="Player3" parent="." unique_id=390477394 instance=ExtResource("PlayerScene")]
 top_level = true
 position = Vector2(-128, 29)
+TetherOverspeedDecel = 200.0
+TetherMinRadius = 12.0
 
 [node name="ColorTether" parent="." unique_id=387836628 instance=ExtResource("ColorTetherScene")]
 position = Vector2(80, 16)

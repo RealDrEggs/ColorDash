@@ -213,11 +213,16 @@ const StTether: int = 5
 ## Speed along the circle every orbit settles to (px/s).
 @export var TetherOrbitSpeed: float = 120.0
 
-## How fast the orbit speed approaches its target (px/s per second).
+## How fast a slow orbit speeds up to TetherOrbitSpeed (px/s per second).
 @export var TetherAccel: float = 700.0
 
-## Entry speed is capped so huge incoming speed can't fling the orbit.
-@export var TetherMaxEntrySpeed: float = 240.0
+## How fast a fast orbit slows down to TetherOrbitSpeed (px/s per second).
+## Lower = big entry speed (supers, hypers, ultras) carries into the swing longer.
+@export var TetherOverspeedDecel: float = 700.0
+
+## Hard cap on the speed carried into the swing. Your whole incoming speed is
+## redirected along the circle, up to this.
+@export var TetherMaxEntrySpeed: float = 1000.0
 
 ## Orbits never get tighter than this (px), even if attached near the centre.
 @export var TetherMinRadius: float = 8.0
@@ -239,12 +244,23 @@ const StTether: int = 5
 ## Extra upward speed when jumping off (added to the normal jump speed).
 @export var TetherJumpBoostY: float = -40.0
 
-## Horizontal exit speed cap when leaving the tether.
+## Horizontal exit speed cap when leaving the tether below DashSpeed.
+## At or above DashSpeed (ZOOM release) there is no cap: you leave at the
+## full swing speed. 0 = never cap.
 @export var TetherExitMaxX: float = 180.0
+
+## Jump boost when releasing faster than TetherOrbitSpeed (FAST and ZOOM
+## releases). TetherJumpBoostY is used at normal orbit speed.
+@export var TetherFastJumpBoostY: float = -60.0
 
 ## After leaving an anchor it can't re-grab you for this long (s).
 ## Swapping colour away and back clears it, so a re-grab can be deliberate.
 @export var TetherRegrabLockTime: float = 1.0
+
+## For this long after attaching (s), held direction picks the swing direction,
+## like pushing on a lever: right while below the anchor = swing underneath,
+## right while above = swing over. 0 = momentum alone decides.
+@export var TetherDirectionGraceTime: float = 0.12
 
 #endregion
 
@@ -287,6 +303,11 @@ const StTether: int = 5
 ## Keeps ordinary ledge coyote time, but prevents a ground-started dash from
 ## carrying its grace window far into open air.
 @export var DashOffLedgeCancelsCoyote: bool = true
+## On: a dash that starts in the air can only super/hyper jump if it is
+## touching the floor. Coyote time alone (walked off a ledge, colour-block
+## exit, swing grazing the floor) no longer counts. Off: Celeste rules, where
+## an air dash inside coyote time can still super jump.
+@export var SuperJumpNeedsGround: bool = true
 
 @export_group("Ducking")
 @export_range(1.0, 11.0, 1.0) var DuckHeight: float = 6.0

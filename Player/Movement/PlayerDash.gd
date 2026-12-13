@@ -43,6 +43,10 @@ func DashBegin() -> void:
 	state.ultraDashEligible = false
 	state.ultraGroundGraceTimer = 0.0
 	state.dashStartedOnGround = (state.onGround)
+	# An air dash spends leftover coyote time, so it can't turn into a jump
+	# (or super) in open air. Touching the floor during the dash restores it.
+	if player.SuperJumpNeedsGround and not state.onGround:
+		state.jumpGraceTimer = 0.0
 
 	state.wavedashJumpTimer = 0.0
 	state.dash_landed_from_air = false

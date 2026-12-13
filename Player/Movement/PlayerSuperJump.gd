@@ -21,12 +21,25 @@ func setup(
 
 func CanSuperJump() -> bool:
 	return (
-		(state.StateMachineState == player.StDash or state.wavedashJumpTimer > 0.0)
+		(
+			(state.StateMachineState == player.StDash and _dash_has_ground())
+			or state.wavedashJumpTimer > 0.0
+		)
 		and is_zero_approx(state.DashDir.y)
 		and (not state.Ducking or movement.player_posture.can_stand())
 		and state.jump_pressed
 		and state.jumpGraceTimer > 0.0
 	)
+
+
+## A super/hyper out of a dash needs real floor: touching it now, or the dash
+## started on it (DashOffLedgeCancelsCoyote ends that once it leaves a ledge).
+## A dash started in the air can't use leftover coyote time from walking off a
+## ledge, popping out of a colour block, or a swing grazing the floor.
+func _dash_has_ground() -> bool:
+	if not player.SuperJumpNeedsGround:
+		return true
+	return state.onGround or state.dashStartedOnGround
 
 
 func SuperJump() -> void:
