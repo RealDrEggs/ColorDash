@@ -68,6 +68,10 @@ func update_timers(delta: float) -> void:
 	var color := _current_color()
 	if color != _last_color:
 		_last_color = color
+		if _regrab_lock_timer > 0.0 and _locked != null:
+			var locked := _locked.get_ref() as ColorTether
+			if is_instance_valid(locked):
+				locked.finish_lock_fast()
 		_regrab_lock_timer = 0.0
 
 
@@ -227,6 +231,7 @@ func _release(with_jump: bool) -> int:
 func _clear() -> void:
 	if is_instance_valid(active):
 		active.attached_point = null
+		active.start_lock(player.TetherRegrabLockTime)
 		_locked = weakref(active)
 	active = null
 	_regrab_lock_timer = player.TetherRegrabLockTime

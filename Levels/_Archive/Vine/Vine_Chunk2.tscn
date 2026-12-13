@@ -1,14 +1,11 @@
 [gd_scene format=3 uid="uid://7h0ujmusefyk"]
 
-[ext_resource type="PackedScene" path="res://Player/Player.tscn" id="PlayerScene"]
 [ext_resource type="Script" uid="uid://d3u7t7gbv2n6e" path="res://Environment/EnvironmentBody.gd" id="1_s4mam"]
-[ext_resource type="Script" uid="uid://c2iwqxdysqv5v" path="res://Turnip/Turnip.gd" id="2_s3e11"]
-[ext_resource type="Texture2D" uid="uid://01243rfljw18" path="res://Turnip/Turnip.png" id="3_fftf0"]
 [ext_resource type="Texture2D" uid="uid://dbnb2eppm6bom" path="res://Environment/Platform/NeutralSpike.png" id="4_033qb"]
 [ext_resource type="Texture2D" uid="uid://bbmfwdcgt3qkr" path="res://Environment/Platform/RedSpike.png" id="5_ucxxb"]
-[ext_resource type="PackedScene" uid="uid://casqst1frm8nr" path="res://Levels/Vine/Vine.tscn" id="6_xjmyf"]
 [ext_resource type="Script" uid="uid://don73e2npfp5a" path="res://Player/Respawn/RespawnMarker.gd" id="7_3sow6"]
-[ext_resource type="Script" path="res://Environment/CelesteSpike.gd" id="CelesteSpike"]
+[ext_resource type="Script" uid="uid://wcgpse4406dk" path="res://Environment/CelesteSpike.gd" id="CelesteSpike"]
+[ext_resource type="PackedScene" uid="uid://cgkup5yuba0b0" path="res://Player/Player.tscn" id="PlayerScene"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_o5rd2"]
 radius = 8.0
@@ -85,19 +82,15 @@ polygon = PackedVector2Array(-16, -8, 32, -8, 32, -32, -16, -32)
 color = Color(0.8352941, 0.1254902, 0.1254902, 1)
 polygon = PackedVector2Array(-16, -32, 32, -32, 32, -8, -16, -8)
 
-[node name="Turnip" type="Area2D" parent="Environment" unique_id=383049866 node_paths=PackedStringArray("sprite")]
+[node name="Turnip" type="Area2D" parent="Environment" unique_id=383049866]
 position = Vector2(-8, -72)
 scale = Vector2(1, 0.875)
 collision_layer = 3
 collision_mask = 3
-script = ExtResource("2_s3e11")
-sprite = NodePath("Turnip")
-float_height = 1.0
 
 [node name="Turnip" type="Sprite2D" parent="Environment/Turnip" unique_id=1215643893]
 position = Vector2(-7.6293945e-06, -3.8146973e-06)
 scale = Vector2(0.100000024, 0.100000024)
-texture = ExtResource("3_fftf0")
 metadata/_edit_lock_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Environment/Turnip" unique_id=383254297]
@@ -443,9 +436,6 @@ position = Vector2(-44.399986, -76)
 scale = Vector2(0.1, 0.09999999)
 texture = ExtResource("4_033qb")
 
-[node name="Vine" parent="." unique_id=1460239558 instance=ExtResource("6_xjmyf")]
-position = Vector2(-32, 8)
-
 [node name="Spawn" type="Node2D" parent="." unique_id=1714686723]
 position = Vector2(-144, -32)
 
@@ -459,11 +449,4 @@ shape = SubResource("RectangleShape2D_pp43q")
 
 [node name="Player2" parent="." unique_id=154541163 instance=ExtResource("PlayerScene")]
 top_level = true
-z_index = 10
 position = Vector2(-144, -32)
-collision_mask = 2
-
-[node name="PlayerColorEjectionBridge" parent="Player2/Color"]
-travel_acceleration = 2000.0
-exit_speed = 200.0
-lift_boost_cap = 20.0

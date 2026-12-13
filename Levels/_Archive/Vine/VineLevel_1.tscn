@@ -4,9 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://dbnb2eppm6bom" path="res://Environment/Platform/NeutralSpike.png" id="4_7qkxq"]
 [ext_resource type="Texture2D" uid="uid://bbmfwdcgt3qkr" path="res://Environment/Platform/RedSpike.png" id="5_h862e"]
 [ext_resource type="Script" uid="uid://don73e2npfp5a" path="res://Player/Respawn/RespawnMarker.gd" id="7_abp2k"]
-[ext_resource type="Texture2D" path="res://UI/Tutorial/KenneyPixel16/Icons/PS4/CIRCLE.tres" id="8_f6rfi"]
 [ext_resource type="Script" uid="uid://wcgpse4406dk" path="res://Environment/CelesteSpike.gd" id="CelesteSpike"]
-[ext_resource type="Script" uid="uid://sejl6fx1i8qx" path="res://Environment/ColorTether/ColorTether.gd" id="ColorTetherScript"]
+[ext_resource type="PackedScene" path="res://Environment/ColorTether/ColorTether.tscn" id="ColorTetherScene"]
 [ext_resource type="PackedScene" uid="uid://cgkup5yuba0b0" path="res://Player/Player.tscn" id="PlayerScene"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_j5lby"]
@@ -345,9 +344,6 @@ shape = SubResource("RectangleShape2D_h0t15")
 top_level = true
 position = Vector2(-128, 29)
 
-[node name="Anchor" type="Node2D" parent="." unique_id=387836628]
+[node name="ColorTether" parent="." unique_id=387836628 instance=ExtResource("ColorTetherScene")]
 position = Vector2(80, 16)
-script = ExtResource("ColorTetherScript")
-
-[node name="Sprite2D" type="Sprite2D" parent="Anchor" unique_id=1067395074]
-texture = ExtResource("8_f6rfi")
+tether_color = 1

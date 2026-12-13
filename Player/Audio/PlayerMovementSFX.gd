@@ -6,6 +6,14 @@ class_name PlayerMovementSFX
 @export var jump_sfx: AudioStreamPlayer
 @export var landed_sfx: AudioStreamPlayer
 @export var movement_volume_db := -9.0
+## Volume of the "dash is back" sound (Sound/Sfx/Movement/dash_refill.wav).
+@export var dash_refill_volume_db := -6.0:
+	set(value):
+		dash_refill_volume_db = value
+		if refill != null:
+			refill.volume_db = value
+var refill: AudioStreamPlayer
+var _last_dashes := -1
 var player: PlayerRoot
 var sounds: Dictionary = {}
 var voice: AudioStreamPlayer
@@ -27,6 +35,10 @@ func _ready() -> void:
 	slide = AudioStreamPlayer.new()
 	slide.volume_db = movement_volume_db - 9.0
 	add_child(slide)
+	refill = AudioStreamPlayer.new()
+	refill.volume_db = dash_refill_volume_db
+	refill.stream = load(DIRECTORY + "dash_refill.wav")
+	add_child(refill)
 	for file in ResourceLoader.list_directory(DIRECTORY):
 		if file.ends_with(".wav"):
 			sounds[file] = load(DIRECTORY + file)
@@ -145,6 +157,17 @@ func _on_respawn(who: PlayerRoot) -> void:
 		previous_position = player.global_position
 		play_sound("revive")
 
+## Plays when the dash comes back (count goes up), wherever the refill came
+## from: landing, colour blocks, water, tether, room change.
+## Not on respawn: while dead the count isn't tracked.
+func _check_dash_refill(state: PlayerMovementState) -> void:
+	if player.get_death().is_dead:
+		_last_dashes = -1
+		return
+	if _last_dashes >= 0 and state.Dashes > _last_dashes and refill.stream != null:
+		refill.play()
+	_last_dashes = state.Dashes
+
 func _physics_process(delta: float) -> void:
 	var distance := player.global_position.distance_to(previous_position)
 	previous_position = player.global_position
@@ -153,6 +176,7 @@ func _physics_process(delta: float) -> void:
 	var state := player.movement.movement_state
 	var bridge := player.get_ejection_bridge()
 	var active := player.movement.movement_enabled and not player.get_death().is_dead and not bridge.is_color_transaction_active
+	_check_dash_refill(state)
 	if active and state.Ducking != ducked and state.onGround:
 		play_sound("duck" if state.Ducking else "stand")
 	ducked = state.Ducking
