@@ -70,8 +70,8 @@ var _dash_was_down: bool = false
 
 var Ducking: bool = false
 var launched: bool = false
-# Inside a BEAM SpotLight: gravity is off (see PlayerLight).
-var light_beam_active: bool = false
+# Inside a GravityField: gravity is off (see PlayerLight).
+var in_gravity_field: bool = false
 
 var LiftBoost: Vector2 = Vector2.ZERO
 

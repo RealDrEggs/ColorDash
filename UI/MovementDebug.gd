@@ -61,8 +61,8 @@ func _refresh() -> void:
 		state_name, roundi(state.Speed.x), roundi(state.Speed.y)
 	]
 	var light := player.movement.player_light
-	if light != null and light.beam != null:
-		text += "\nLIGHT: BEAM (NO GRAVITY)"
+	if light != null and light.field != null:
+		text += "\nGRAVITY FIELD (NO GRAVITY)"
 	if light != null and light.danger > 0.0:
-		text += "\nLIGHT EXPOSURE: %d%%" % roundi(light.danger * 100.0)
+		text += "\nKILL LIGHT: %d%%" % roundi(light.danger * 100.0)
 	_label.text = text
