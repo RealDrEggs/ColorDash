@@ -7,7 +7,7 @@ shader_type canvas_item;
 // on top of the border, so frame 8 + line 1 = 7 border pixels + 1 line pixel.
 
 uniform vec2 screen_size = vec2(1920.0, 1080.0);
-uniform float pixel_size = 5.5;    // screen pixels per art pixel (camera zoom)
+uniform float pixel_size = 6.0;    // screen pixels per art pixel (camera zoom)
 uniform float frame_width = 8.0;   // whole frame, in art pixels
 uniform float line_width = 1.0;    // line on the frame's inner edge, art pixels
 uniform float corner_radius = 0.0; // rounding of the picture corners, art pixels (0 = sharp)
