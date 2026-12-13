@@ -10,31 +10,36 @@
 [ext_resource type="Script" uid="uid://c0xmcdujgwai2" path="res://Player/Color/PlayerColorEjectionBridge.gd" id="10_erifg"]
 [ext_resource type="Script" uid="uid://8qcc6inxgurk" path="res://Player/Visuals/PlayerTrail.gd" id="17_wjnlq"]
 [ext_resource type="Script" uid="uid://c5a5pu5clbgrf" path="res://Player/Visuals/PlayerArt.gd" id="ArtScript"]
-[ext_resource type="Texture2D" path="res://Player/Art/Template/Idle.png" id="ArtTexture"]
-[ext_resource type="Shader" path="res://Shaders/PlayerTemplate.gdshader" id="DressShader"]
+[ext_resource type="Texture2D" uid="uid://dbck5q7c274xy" path="res://Player/Art/Template/Idle.png" id="ArtTexture"]
+[ext_resource type="Script" uid="uid://ry2fm4xi57td" path="res://Player/Visuals/PlayerBlockBursts.gd" id="BlockBurstsScript"]
+[ext_resource type="Script" uid="uid://b2sv6xxwmgnrn" path="res://Environment/Tiles/Lava/Burn.gd" id="BurnScript"]
+[ext_resource type="Script" uid="uid://chmtuu32t34rc" path="res://Player/Visuals/Effects/DashRefill/DashRefillEffect.gd" id="DashRefillEffect"]
+[ext_resource type="Shader" uid="uid://dpcr48x75c6k3" path="res://Shaders/PlayerTemplate.gdshader" id="DressShader"]
+[ext_resource type="Script" uid="uid://o3cjurjwl45w" path="res://Player/Audio/PlayerColorEjectionSFX.gd" id="EjectionAudio"]
+[ext_resource type="AudioStream" uid="uid://c8ddq3pf103jr" path="res://Sound/ColorBlock1.wav" id="EjectionLoop"]
 [ext_resource type="Script" uid="uid://dqnv4ha3xtu6d" path="res://Player/Visuals/PlayerSweat.gd" id="SweatScript"]
-
-[ext_resource type="Script" path="res://Player/Visuals/PlayerBlockBursts.gd" id="BlockBurstsScript"]
-
-[ext_resource type="Script" path="res://Player/Audio/PlayerColorEjectionSFX.gd" id="EjectionAudio"]
-[ext_resource type="AudioStream" path="res://Sound/ColorBlock1.wav" id="EjectionLoop"]
-
-[ext_resource type="Script" path="res://Player/Visuals/Effects/DashRefill/DashRefillEffect.gd" id="DashRefillEffect"]
-
-[ext_resource type="Script" path="res://Environment/Tiles/Lava/Burn.gd" id="BurnScript"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kypk3"]
 size = Vector2(6, 11)
 
 [sub_resource type="ShaderMaterial" id="DressMaterial"]
 shader = ExtResource("DressShader")
-shader_parameter/dress_color = Color(0.9490196, 0.67058825, 0.21568628, 1)
 shader_parameter/crt_enabled = true
 shader_parameter/scanlines = 0.12
 shader_parameter/scanline_size = 8.0
 shader_parameter/mask_strength = 0.08
 shader_parameter/vignette = 0.0
 shader_parameter/brightness = 1.07
+shader_parameter/dress_color = Color(0.9490196, 0.67058825, 0.21568628, 1)
+shader_parameter/highlight_color = Color(0.980392, 0.960784, 0.847059, 1)
+shader_parameter/outline_color = Color(0.003922, 0.078431, 0.141176, 1)
+shader_parameter/dash_available = true
+shader_parameter/outline_refill = 1.0
+shader_parameter/outline_charge = 0.0
+shader_parameter/outline_charge_color = Color(0.94902, 0.93333, 0.8902, 1)
+shader_parameter/block_tint_enabled = false
+shader_parameter/block_tint_color = Color(0.95, 0.5, 0.15, 1)
+shader_parameter/block_tint_opacity = 0.45
 
 [node name="Player" type="CharacterBody2D" unique_id=1830821745 node_paths=PackedStringArray("player_visual")]
 z_index = 10
@@ -73,7 +78,6 @@ metadata/_edit_lock_ = true
 [node name="CharacterArt" type="Sprite2D" parent="." unique_id=865698275]
 texture_filter = 1
 material = SubResource("DressMaterial")
-scale = Vector2(1, 1)
 texture = ExtResource("ArtTexture")
 centered = false
 offset = Vector2(-8, -16)
@@ -95,15 +99,10 @@ script = ExtResource("3_xv7f0")
 [node name="PlayerColorController" type="Node" parent="Color" unique_id=89466885 node_paths=PackedStringArray("player_visual")]
 script = ExtResource("9_nkd7i")
 player_visual = NodePath("../../CharacterArt")
-inside_block_opacity = 0.45
 
 [node name="PlayerColorEjectionBridge" type="Node" parent="Color" unique_id=1092228563 node_paths=PackedStringArray("player_collision_shape")]
 script = ExtResource("10_erifg")
 player_collision_shape = NodePath("../../CollisionShape2D")
-travel_acceleration = 750.0
-max_travel_speed = 160.0
-exit_speed = 70.0
-ejection_hitstop_time = 0.04
 
 [node name="SFX" type="Node" parent="." unique_id=1936697543 node_paths=PackedStringArray("dash_sfx")]
 script = ExtResource("7_arsq6")
@@ -117,15 +116,16 @@ pitch_scale = 1.1
 [node name="Sweat" type="AnimatedSprite2D" parent="." unique_id=229881646]
 script = ExtResource("SweatScript")
 
-[node name="BlockTravelBursts" type="Node2D" parent="."]
+[node name="BlockTravelBursts" type="Node2D" parent="." unique_id=1851142769]
 script = ExtResource("BlockBurstsScript")
 
-[node name="EjectionLoop" type="AudioStreamPlayer" parent="."]
+[node name="EjectionLoop" type="AudioStreamPlayer" parent="." unique_id=1263568812]
 stream = ExtResource("EjectionLoop")
 script = ExtResource("EjectionAudio")
+transition_volume_db = -4.0
 
-[node name="DashRefillEffect" type="Node2D" parent="."]
+[node name="DashRefillEffect" type="Node2D" parent="." unique_id=999885265]
 script = ExtResource("DashRefillEffect")
 
-[node name="Burn" type="Node" parent="."]
+[node name="Burn" type="Node" parent="." unique_id=436841560]
 script = ExtResource("BurnScript")
