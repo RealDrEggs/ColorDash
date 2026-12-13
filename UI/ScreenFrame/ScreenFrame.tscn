@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/ScreenFrame/ScreenFrame.gd" id="1_frame"]
+[ext_resource type="Shader" path="res://UI/ScreenFrame/ScreenFrame.gdshader" id="2_frame"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_frame"]
+shader = ExtResource("2_frame")
+
+[node name="ScreenFrame" type="CanvasLayer"]
+layer = 85
+script = ExtResource("1_frame")
+
+[node name="Frame" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_frame")
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
