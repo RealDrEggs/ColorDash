@@ -14,7 +14,7 @@ extends CanvasLayer
 ## It is an overlay: the outer frame_width * pixel_size screen pixels of the
 ## game view are covered.
 
-@export_range(1.0, 12.0, 0.5, "suffix:x") var pixel_size: float = 5.5:
+@export_range(1.0, 12.0, 0.5, "suffix:x") var pixel_size: float = 6.0:
 	set(value):
 		pixel_size = value
 		_apply()
