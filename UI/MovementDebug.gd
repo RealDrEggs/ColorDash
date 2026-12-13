@@ -16,7 +16,7 @@ func _ready() -> void:
 	_label.offset_left = -560.0
 	_label.offset_top = 24.0
 	_label.offset_right = -24.0
-	_label.offset_bottom = 152.0
+	_label.offset_bottom = 248.0
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_size_override("font_size", 32)
@@ -57,6 +57,12 @@ func _refresh() -> void:
 		state_name = "DASH"
 	elif state.StateMachineState == player.StSwim:
 		state_name = "SWIM"
-	_label.text = "STATE: %s\nH SPEED: %d\nV SPEED: %d" % [
+	var text := "STATE: %s\nH SPEED: %d\nV SPEED: %d" % [
 		state_name, roundi(state.Speed.x), roundi(state.Speed.y)
 	]
+	var light := player.movement.player_light
+	if light != null and light.beam != null:
+		text += "\nLIGHT: BEAM (NO GRAVITY)"
+	if light != null and light.danger > 0.0:
+		text += "\nLIGHT EXPOSURE: %d%%" % roundi(light.danger * 100.0)
+	_label.text = text

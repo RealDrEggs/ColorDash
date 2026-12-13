@@ -20,6 +20,7 @@ var player_grab: PlayerGrab
 var player_posture: PlayerPosture
 var player_platform: PlayerPlatformMotion
 var player_swim: PlayerSwim
+var player_light: PlayerLight
 
 
 ## The coordinator is the sole owner of the active movement state.
@@ -88,6 +89,7 @@ func update(delta: float) -> void:
 	player_collision.update_wall_speed_retention(delta)
 	player_grab.update_hop()
 
+	player_light.before_state(delta)
 	player_move.remember_air_motion(delta)
 	var requested_state := movement_state.StateMachineState
 	match movement_state.StateMachineState:
@@ -104,6 +106,7 @@ func update(delta: float) -> void:
 			requested_state = player_swim.update(delta)
 
 	transition_to(requested_state)
+	player_light.after_state(delta)
 
 	if movement_state.StateMachineState != player.StDash:
 		movement_state.StartedDashing = false
@@ -155,6 +158,7 @@ func _build_movement_runtime() -> void:
 	player_launch = PlayerLaunch.new()
 	player_move = PlayerMove.new()
 	player_swim = PlayerSwim.new()
+	player_light = PlayerLight.new()
 	player_jump = PlayerJump.new()
 	player_dash = PlayerDash.new()
 	player_super_jump = PlayerSuperJump.new()
@@ -187,6 +191,7 @@ func _build_movement_runtime() -> void:
 
 	player_jump.setup(player, self, movement_state, player_launch)
 	player_swim.setup(player, self, movement_state)
+	player_light.setup(player, self, movement_state)
 
 	player_super_jump.setup(player, self, movement_state, player_launch)
 
@@ -338,7 +343,8 @@ func dispose() -> void:
 		player_super_jump,
 		player_wall_jump,
 		player_grab,
-		player_swim
+		player_swim,
+		player_light
 	]:
 		if component != null:
 			component.movement = null

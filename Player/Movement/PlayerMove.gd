@@ -78,6 +78,9 @@ func update(delta: float) -> void:
 		if abs(state.Speed.y) < player.HalfGravThreshold and (state.jump_check or state.AutoJump):
 			gravity_mult = 0.5
 
+		if state.light_beam_active:
+			gravity_mult = 0.0
+
 		if player.InSpace:
 			gravity_mult *= (player.SpacePhysicsMult)
 
