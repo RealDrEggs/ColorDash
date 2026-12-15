@@ -104,7 +104,8 @@ position = Vector2(4240, -1192)
 script = ExtResource("23_cv6om")
 replay_button_text = "Replay platforming levels"
 alternate_scene_path = "res://Levels/LavaLevels/LavaRisingClimax.tscn"
-alternate_button_text = "Climax"
+alternate_button_text = "Lava Rising"
+alternate_time_limit = 15.0
 
 [node name="Area2D" type="Area2D" parent="Finish" unique_id=1746479995]
 position = Vector2(-328, 72)
