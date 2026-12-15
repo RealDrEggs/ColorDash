@@ -1,13 +1,10 @@
 [gd_scene format=3 uid="uid://c7y621mfx3o22"]
 
-[ext_resource type="PackedScene" uid="uid://casqst1frm8nr" path="res://Levels/Vine/Vine.tscn" id="1_4fml5"]
 [ext_resource type="Script" uid="uid://d3u7t7gbv2n6e" path="res://Environment/EnvironmentBody.gd" id="1_pnm65"]
 [ext_resource type="Script" uid="uid://don73e2npfp5a" path="res://Player/Respawn/RespawnMarker.gd" id="3_84a1s"]
 [ext_resource type="Script" uid="uid://ddplk6gctajhe" path="res://Camera/CameraBounds.gd" id="21_jui27"]
 [ext_resource type="Texture2D" uid="uid://dbnb2eppm6bom" path="res://Environment/Platform/NeutralSpike.png" id="22_01xxr"]
 [ext_resource type="Texture2D" uid="uid://bta8p4lk11qdy" path="res://Environment/Platform/BlueSpikeSpike.png" id="23_54aa1"]
-[ext_resource type="Script" uid="uid://c2iwqxdysqv5v" path="res://Turnip/Turnip.gd" id="24_y6v66"]
-[ext_resource type="Texture2D" uid="uid://01243rfljw18" path="res://Turnip/Turnip.png" id="25_cowjx"]
 [ext_resource type="Script" uid="uid://wcgpse4406dk" path="res://Environment/CelesteSpike.gd" id="CelesteSpike"]
 [ext_resource type="PackedScene" uid="uid://cgkup5yuba0b0" path="res://Player/Player.tscn" id="PlayerScene"]
 
@@ -53,12 +50,6 @@ spawn_id = &"from_left"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Spawn/Area2D" unique_id=22627438]
 position = Vector2(0, -16)
 shape = SubResource("RectangleShape2D_jui27")
-
-[node name="Vine" parent="." unique_id=1460239558 instance=ExtResource("1_4fml5")]
-position = Vector2(55, -80)
-
-[node name="Vine2" parent="." unique_id=1012362471 instance=ExtResource("1_4fml5")]
-position = Vector2(-32, 24)
 
 [node name="Blue" type="StaticBody2D" parent="." unique_id=1430563528]
 position = Vector2(129, -24)
@@ -373,19 +364,15 @@ position = Vector2(116, -28)
 rotation = -1.5707964
 texture = ExtResource("23_54aa1")
 
-[node name="Turnip" type="Area2D" parent="." unique_id=849786980 node_paths=PackedStringArray("sprite")]
+[node name="Turnip" type="Area2D" parent="." unique_id=849786980]
 position = Vector2(-56, -32)
 scale = Vector2(1, 0.875)
 collision_layer = 3
 collision_mask = 3
-script = ExtResource("24_y6v66")
-sprite = NodePath("Turnip")
-float_height = 1.0
 
 [node name="Turnip" type="Sprite2D" parent="Turnip" unique_id=539529776]
 position = Vector2(-7.6293945e-06, -3.8146973e-06)
 scale = Vector2(0.100000024, 0.100000024)
-texture = ExtResource("25_cowjx")
 metadata/_edit_lock_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Turnip" unique_id=1262793316]

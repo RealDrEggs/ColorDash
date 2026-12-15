@@ -16,7 +16,7 @@ func _ready() -> void:
 	_label.offset_left = -560.0
 	_label.offset_top = 24.0
 	_label.offset_right = -24.0
-	_label.offset_bottom = 152.0
+	_label.offset_bottom = 296.0
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_size_override("font_size", 32)
@@ -57,6 +57,24 @@ func _refresh() -> void:
 		state_name = "DASH"
 	elif state.StateMachineState == player.StSwim:
 		state_name = "SWIM"
-	_label.text = "STATE: %s\nH SPEED: %d\nV SPEED: %d" % [
+	elif state.StateMachineState == player.StTether:
+		state_name = "TETHER"
+	var text := "STATE: %s\nH SPEED: %d\nV SPEED: %d" % [
 		state_name, roundi(state.Speed.x), roundi(state.Speed.y)
 	]
+	# Coyote time left (frames at 60fps): >0 while airborne means a jump can still fire.
+	text += "\n%s  COYOTE: %d" % [
+		"GROUND" if state.onGround else "AIR",
+		ceili(maxf(0.0, state.jumpGraceTimer) * 60.0),
+	]
+	var tether := player.movement.player_tether
+	if state.StateMachineState == player.StTether and tether != null:
+		# Speed along the circle (what the orbit is driven by) + turn rate.
+		text += "\nSWING: %d px/s  %d°/s %s" % [
+			roundi(tether.get_swing_speed()),
+			roundi(absf(tether.get_rotation_speed_deg())),
+			"CW" if tether.get_rotation_speed_deg() >= 0.0 else "CCW",
+		]
+		# What letting go right now would give (NORMAL / FAST / ZOOM).
+		text += "\nRELEASE: %s" % tether.get_release_tier()
+	_label.text = text

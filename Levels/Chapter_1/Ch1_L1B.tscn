@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://Color/PaintedBlocks/YellowBlocks.tscn" id="4_mluhq"]
 [ext_resource type="PackedScene" path="res://Color/PaintedBlocks/BlueBlocks.tscn" id="6_a0l7w"]
 [ext_resource type="PackedScene" uid="uid://bioi21x85htu3" path="res://Environment/Tiles/Spikes/NormalSpikes.tscn" id="6_s0br6"]
-[ext_resource type="Shader" uid="uid://oqb5nxm3obm6" path="res://Shaders/Snow.gdshader" id="8_mluhq"]
+[ext_resource type="Shader" path="res://Shaders/Snow.gdshader" id="8_mluhq"]
 [ext_resource type="PackedScene" path="res://Environment/Tiles/Spikes/YellowSpikes.tscn" id="9_6spcr"]
 [ext_resource type="PackedScene" uid="uid://c4fw8kqeo4j8a" path="res://Environment/Tiles/SnowTerrain/SnowTerrain.tscn" id="11_hcsgn"]
 [ext_resource type="PackedScene" path="res://Player/Respawn/Spawn.tscn" id="CanonicalSpawn"]
