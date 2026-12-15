@@ -262,6 +262,21 @@ const StTether: int = 5
 ## right while above = swing over. 0 = momentum alone decides.
 @export var TetherDirectionGraceTime: float = 0.12
 
+## Box that has to touch an anchor's ring to grab it (px), standing on the
+## player's feet. Sized to the drawn character. Only the tether uses it: walls
+## and deaths keep their own smaller boxes.
+@export var TetherCatchBox: Vector2 = Vector2(12, 14)
+
+## After a colour swap lets go, swapping back within this long (s) re-grabs the
+## same anchor even if you have drifted out of its ring. 0 = off.
+@export var TetherRecatchTime: float = 0.35
+
+## How far outside the ring that re-grab still reaches (px).
+@export var TetherRecatchMargin: float = 24.0
+
+## Grabbed from outside the ring: how fast the orbit reels in to it (px/s).
+@export var TetherReelSpeed: float = 160.0
+
 #endregion
 
 #region Launch
