@@ -20,7 +20,6 @@ var voice: AudioStreamPlayer
 var slide: AudioStreamPlayer
 var step_distance := 0.0
 var hand_time := 0.0
-var previous_position := Vector2.ZERO
 var ducked := false
 var last_sample := ""
 const DIRECTORY := "res://Sound/Sfx/Movement/"
@@ -55,7 +54,6 @@ func _ready() -> void:
 	events.climb_ended.connect(_on_release)
 	events.climb_hopped.connect(_on_hop)
 	events.player_died.connect(_on_death)
-	previous_position = player.global_position
 
 func play_sound(prefix: String) -> void:
 	var choices: Array[String] = []
@@ -154,7 +152,6 @@ func _on_death(who: PlayerRoot) -> void:
 func _on_respawn(who: PlayerRoot) -> void:
 	if who == player:
 		step_distance = 0.0
-		previous_position = player.global_position
 		play_sound("revive")
 
 ## Plays when the dash comes back (count goes up), wherever the refill came
@@ -169,8 +166,6 @@ func _check_dash_refill(state: PlayerMovementState) -> void:
 	_last_dashes = state.Dashes
 
 func _physics_process(delta: float) -> void:
-	var distance := player.global_position.distance_to(previous_position)
-	previous_position = player.global_position
 	if player.movement.movement_state == null:
 		return
 	var state := player.movement.movement_state
@@ -180,8 +175,9 @@ func _physics_process(delta: float) -> void:
 	if active and state.Ducking != ducked and state.onGround:
 		play_sound("duck" if state.Ducking else "stand")
 	ducked = state.Ducking
-	if active and state.onGround and state.StateMachineState == player.StNormal and not state.Ducking and absf(state.Speed.x) > 15 and distance < 20:
-		step_distance += distance
+	if active and state.onGround and state.StateMachineState == player.StNormal and not state.Ducking and absf(state.Speed.x) > 15 and not player.movement.player_collision.solid_at(Vector2(signf(state.Speed.x), 0)):
+		# Only the player's own walking counts, not being carried by a moving block.
+		step_distance += absf(state.Speed.x) * delta * float(player.get_meta(&"lava_speed", 1.0))
 		if step_distance >= 16:
 			step_distance = fmod(step_distance, 16.0)
 			play_sound("foot_" + _surface())
