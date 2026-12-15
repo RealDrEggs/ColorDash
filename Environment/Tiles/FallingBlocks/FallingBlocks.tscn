@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="TileSet" path="res://Environment/Tiles/FallingBlocks/FallingBlocks.tres" id="1_y7hff"]
+[ext_resource type="Script" path="res://Environment/Tiles/FallingBlocks/FallingBlocks.gd" id="2_tvvum"]
+
+[node name="FallingBlocks" type="TileMapLayer" unique_id=606118707]
+texture_filter = 1
+tile_set = ExtResource("1_y7hff")
+script = ExtResource("2_tvvum")
