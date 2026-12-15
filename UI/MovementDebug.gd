@@ -16,7 +16,7 @@ func _ready() -> void:
 	_label.offset_left = -560.0
 	_label.offset_top = 24.0
 	_label.offset_right = -24.0
-	_label.offset_bottom = 296.0
+	_label.offset_bottom = 392.0
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_font_size_override("font_size", 32)
@@ -77,4 +77,9 @@ func _refresh() -> void:
 		]
 		# What letting go right now would give (NORMAL / FAST / ZOOM).
 		text += "\nRELEASE: %s" % tether.get_release_tier()
+	var light := player.movement.player_light
+	if light != null and light.field != null:
+		text += "\nGRAVITY FIELD (NO GRAVITY)"
+	if light != null and light.danger > 0.0:
+		text += "\nKILL LIGHT: %d%%" % roundi(light.danger * 100.0)
 	_label.text = text
