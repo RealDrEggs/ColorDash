@@ -7,6 +7,9 @@ extends Node2D
 @export var replay_button_text := "Replay chapter"
 @export_file("*.tscn") var alternate_scene_path := ""
 @export var alternate_button_text := ""
+## Best time needed to open the alternate scene (minutes). 0 = always open.
+## Beating it once keeps it open, because the saved best time counts.
+@export_range(0.0, 120.0, 0.5, "suffix:min") var alternate_time_limit := 0.0
 var total_deaths := 0
 var strawberries_collected := 0
 var total_strawberries := 0
@@ -19,6 +22,8 @@ var _last_room: Node2D
 var _area: Area2D
 var _screen: CanvasLayer
 var _stats: Label
+var _unlock_message: Label
+var _alternate: Button
 var _course_key := ""
 var _start_prompt: CanvasLayer
 var _play_accepted := false
@@ -63,6 +68,7 @@ func _wait_for_play() -> void:
 	# Establish the first room's viewport before pausing the scene tree.
 	get_tree().call_group("camera_follow", "snap_to_player")
 	get_tree().paused = true
+	_refresh_start_hint()
 	_start_prompt.show()
 	_start_prompt.get_node("Shade/Center/Content/Play").grab_focus()
 
@@ -107,11 +113,62 @@ func _build_start_prompt() -> void:
 	play.pressed.connect(_accept_play)
 	content.add_child(play)
 	var hint := Label.new()
-	hint.text = "Your timer starts when you move.\nHold R for 0.5 seconds to restart."
+	hint.name = "Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 26)
 	content.add_child(hint)
 	_start_prompt.hide()
+
+
+func _refresh_start_hint() -> void:
+	var text := "Your timer starts when you move.\nHold R for 0.5 seconds to restart."
+	if _has_time_limit():
+		if is_alternate_unlocked():
+			text += "\n\n%s is unlocked!" % alternate_button_text
+		else:
+			text += (
+				"\n\nFinish in %s or less to unlock %s."
+				% [_limit_text(), alternate_button_text]
+			)
+	_start_prompt.get_node("Shade/Center/Content/Hint").text = text
+
+
+func _has_time_limit() -> bool:
+	return alternate_time_limit > 0.0 and not alternate_scene_path.is_empty()
+
+
+func is_alternate_unlocked() -> bool:
+	if not _has_time_limit():
+		return true
+	# Compare what the screen shows, so a displayed 15:00.000 always counts.
+	return best_time >= 0.0 and _to_msec(best_time) <= _to_msec(alternate_time_limit * 60.0)
+
+
+func _limit_text() -> String:
+	return format_time(alternate_time_limit * 60.0).get_slice(".", 0)
+
+
+func _refresh_unlock(was_unlocked: bool) -> void:
+	if _alternate == null or not _has_time_limit():
+		return
+	var unlocked := is_alternate_unlocked()
+	_alternate.disabled = not unlocked
+	_alternate.focus_mode = Control.FOCUS_ALL if unlocked else Control.FOCUS_NONE
+	_alternate.text = alternate_button_text if unlocked else alternate_button_text + " (LOCKED)"
+	_unlock_message.visible = not (unlocked and was_unlocked)
+	if unlocked:
+		_unlock_message.text = "%s UNLOCKED!" % alternate_button_text.to_upper()
+		_unlock_message.add_theme_color_override("font_color", Color("72f8ff"))
+	else:
+		_unlock_message.text = (
+			"%s is locked. You were %s too slow.\nReplay and finish in %s or less to unlock it."
+			% [
+				alternate_button_text,
+				format_time(current_time - alternate_time_limit * 60.0),
+				_limit_text()
+			]
+		)
+		_unlock_message.add_theme_color_override("font_color", Color("f2ab37"))
 
 
 func _sync_finish() -> void:
@@ -213,6 +270,7 @@ func finish_run() -> void:
 	if progress != null:
 		progress.call("complete_level", _manager.player, _manager._current_room)
 		strawberries_collected = progress.earned_count
+	var was_unlocked := is_alternate_unlocked()
 	if best_time < 0.0 or current_time < best_time:
 		best_time = current_time
 		var records := ConfigFile.new()
@@ -231,13 +289,18 @@ func finish_run() -> void:
 			total_strawberries
 		]
 	)
+	_refresh_unlock(was_unlocked)
 	_screen.show()
 	get_tree().paused = true
 	_screen.get_node("Overlay/Center/Panel/Content/Replay").grab_focus()
 
 
+static func _to_msec(seconds: float) -> int:
+	return maxi(0, roundi(seconds * 1000.0))
+
+
 static func format_time(seconds: float) -> String:
-	var msec := maxi(0, roundi(seconds * 1000.0))
+	var msec := _to_msec(seconds)
 	return (
 		"%02d:%02d.%03d"
 		% [floori(float(msec) / 60000.0), floori(float(msec) / 1000.0) % 60, msec % 1000]
@@ -281,6 +344,12 @@ func _build_screen() -> void:
 	_stats = Label.new()
 	_stats.add_theme_font_size_override("font_size", 30)
 	content.add_child(_stats)
+	_unlock_message = Label.new()
+	_unlock_message.name = "UnlockMessage"
+	_unlock_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_unlock_message.add_theme_font_size_override("font_size", 28)
+	_unlock_message.hide()
+	content.add_child(_unlock_message)
 	var replay := Button.new()
 	replay.name = "Replay"
 	replay.text = replay_button_text
@@ -294,6 +363,7 @@ func _build_screen() -> void:
 		alternate.add_theme_font_size_override("font_size", 26)
 		alternate.pressed.connect(_open_alternate)
 		content.add_child(alternate)
+		_alternate = alternate
 	_screen.hide()
 
 
