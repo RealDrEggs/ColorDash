@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://Environment/Tiles/Spikes/BlueSpikes.tscn" id="8_mdv1w"]
 [ext_resource type="PackedScene" uid="uid://pgtc0j8d1or0" path="res://Environment/Tiles/TemporaryPlatforms/TemporaryPlatforms.tscn" id="9_fwaxd"]
 [ext_resource type="PackedScene" path="res://Environment/Tiles/OneWayPlatforms/OneWayPlatforms.tscn" id="10_c7hhv"]
-[ext_resource type="Shader" uid="uid://oqb5nxm3obm6" path="res://Shaders/Snow.gdshader" id="11_l3p5y"]
+[ext_resource type="Shader" path="res://Shaders/Snow.gdshader" id="11_l3p5y"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kif6o"]
 shader = ExtResource("11_l3p5y")
@@ -45,6 +45,7 @@ tile_map_data = PackedByteArray("AAAFAA0AAgARAAMAAAAGAA0AAgASAAMAAAAHAA0AAgATAAM
 
 [node name="YellowBlocks" parent="Environment" unique_id=932382271 instance=ExtResource("4_t06qf")]
 self_modulate = Color(0.9490196, 0.67058825, 0.21568628, 1)
+tile_map_data = PackedByteArray("AAAcAAYAAAAAAAAAAAAdAAYAAAAAAAAAAAAeAAYAAAAAAAAAAAAfAAYAAAAAAAAAAAAfAAcAAAAAAAAAAAAfAAgAAAAAAAAAAAAfAAkAAAAAAAAAAAAfAAoAAAAAAAAAAAAfAAsAAAAAAAAAAAAfAAwAAAAAAAAAAAAfAA0AAAAAAAAAAAAeAA0AAAAAAAAAAAAdAA0AAAAAAAAAAAAdAAwAAAAAAAAAAAAcAAwAAAAAAAAAAAAcAAsAAAAAAAAAAAAcAAoAAAAAAAAAAAAcAAkAAAAAAAAAAAAcAAgAAAAAAAAAAAAcAAcAAAAAAAAAAAAcAA0AAAAAAAAAAAAdAAoAAAAAAAAAAAAdAAkAAAAAAAAAAAAdAAgAAAAAAAAAAAAdAAcAAAAAAAAAAAAdAAsAAAAAAAAAAAAeAAsAAAAAAAAAAAAeAAoAAAAAAAAAAAAeAAkAAAAAAAAAAAAeAAgAAAAAAAAAAAAeAAcAAAAAAAAAAAAeAAwAAAAAAAAAAAA=")
 
 [node name="BlueBlocks" parent="Environment" unique_id=1157594905 instance=ExtResource("5_2luir")]
 self_modulate = Color(0.44705883, 0.972549, 1, 1)
