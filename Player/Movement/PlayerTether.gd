@@ -25,6 +25,18 @@ class_name PlayerTether
 ## - Hitting a wall reverses the direction.
 ## - Leave: Jump if TetherJumpReleases is on (tangent speed + jump boost), swap colour (tangent speed, no
 ##   boost), or Dash (ordinary dash). Attaching refills the dash.
+##
+## COLOR_SPIN anchors (ColorTether.behavior) differ:
+## - Attach: either colour. The TetherRegrabLockTime cooldown always runs in full;
+##   swapping colour does not clear it.
+## - Direction comes only from the player's colour (yellow = clockwise,
+##   blue = counter-clockwise). Swapping turns the swing around at the same speed.
+## - A wall holds the swing still for TetherWallHoldTime (the player sweats).
+##   Swap in that time to swing back the other way, or the tether lets go.
+## - Leave: Jump, Dash, or running out of wall hold time.
+
+## Swing speed that counts as having left the wall (px/s).
+const WALL_CLEAR_SPEED := 40.0
 
 var player: PlayerRoot
 var movement: PlayerMovement
@@ -37,6 +49,8 @@ var _angle := 0.0
 var _direction := 1.0          # +1 clockwise on screen, -1 counter-clockwise
 var _speed := 0.0              # along the circle, px/s
 var _blocked_frames := 0
+var _wall_held := false        # COLOR_SPIN: pressed against a wall this frame
+var _wall_hold_time := 0.0
 var _direction_grace := 0.0
 var _regrab_lock_timer := 0.0
 var _last_color := -1
@@ -73,12 +87,18 @@ func _current_color() -> int:
 
 
 func update_timers(delta: float) -> void:
+	# Something else took over mid-swing (e.g. a colour block ejected the player).
+	if active != null and state.StateMachineState != player.StTether:
+		_clear()
 	_regrab_lock_timer = maxf(0.0, _regrab_lock_timer - delta)
 	_recatch_timer = maxf(0.0, _recatch_timer - delta)
 	# A deliberate colour swap clears the lock: swap away and back to re-grab now.
 	var color := _current_color()
 	if color != _last_color:
 		_last_color = color
+		var anchor := _locked.get_ref() as ColorTether if _locked != null else null
+		if is_instance_valid(anchor) and anchor.spins_by_color():
+			return
 		if _regrab_lock_timer > 0.0 and _locked != null:
 			var locked := _locked.get_ref() as ColorTether
 			if is_instance_valid(locked):
@@ -104,7 +124,7 @@ func find_candidate() -> ColorTether:
 	var best_distance := INF
 	for node in player.get_tree().get_nodes_in_group(ColorTether.GROUP):
 		var anchor := node as ColorTether
-		if anchor == null or anchor.tether_color != color:
+		if anchor == null or (anchor.tether_color != color and not anchor.spins_by_color()):
 			continue
 		if _regrab_lock_timer > 0.0 and _locked != null and _locked.get_ref() == anchor:
 			continue
@@ -136,8 +156,14 @@ func StartTether(anchor: ColorTether) -> int:
 	# bleed it off toward TetherOrbitSpeed in TetherUpdate.
 	_speed = minf(velocity.length(), player.TetherMaxEntrySpeed)
 	_blocked_frames = 0
-	_direction_grace = player.TetherDirectionGraceTime
-	_apply_direction_input()
+	_wall_held = false
+	_wall_hold_time = 0.0
+	if anchor.spins_by_color():
+		_direction = ColorTether.spin_direction(_current_color())
+		_direction_grace = 0.0
+	else:
+		_direction_grace = player.TetherDirectionGraceTime
+		_apply_direction_input()
 
 	movement.player_posture.set_ducking(false)
 	movement.player_grab.cancel_hop()
@@ -185,6 +211,11 @@ func _apply_direction_input() -> void:
 	_direction = signf(cross)
 
 
+## Stuck against a wall and about to lose the tether (the sweat warning).
+func is_wall_held() -> bool:
+	return is_instance_valid(active) and _wall_held
+
+
 ## Speed along the circle (px/s) while attached, for debug readouts.
 func get_swing_speed() -> float:
 	return _speed if is_instance_valid(active) else 0.0
@@ -217,7 +248,13 @@ func _tangent() -> Vector2:
 func TetherUpdate(delta: float) -> int:
 	if not is_instance_valid(active):
 		return _release(false)
-	if _current_color() != active.tether_color:
+	if active.spins_by_color():
+		var spin := ColorTether.spin_direction(_current_color())
+		if spin != _direction:
+			_direction = spin
+			# Peeling off a wall takes a few frames, so a last-moment swap must count.
+			_wall_hold_time = 0.0
+	elif _current_color() != active.tether_color:
 		var next := _release(false)
 		_recatch_timer = player.TetherRecatchTime
 		return next
@@ -263,13 +300,23 @@ func TetherUpdate(delta: float) -> int:
 			return ForceDetach()
 	# Follow where the body actually is (a wall may have stopped it early).
 	_angle = (_center() - active.global_position).angle()
-	if hit:
+	if hit and active.spins_by_color():
+		_speed = 0.0
+		_wall_held = true
+		_wall_hold_time += delta
+		if _wall_hold_time >= player.TetherWallHoldTime:
+			return _release(false)
+	elif hit:
 		_direction = -_direction
 		_blocked_frames += 1
 		if _blocked_frames > 2:
 			return _release(false)   # wedged between solids: let go cleanly
 	else:
 		_blocked_frames = 0
+		_wall_held = false
+		# Only a real swing earns a fresh hold, not a twitch against the wall.
+		if _speed > WALL_CLEAR_SPEED:
+			_wall_hold_time = 0.0
 
 	active.attached_point = _center()
 	state.Speed = Vector2.ZERO

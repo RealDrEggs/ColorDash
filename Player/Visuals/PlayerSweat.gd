@@ -36,6 +36,8 @@ func _process(_delta: float) -> void:
 				next = &"climbLoop" if animation == &"climbLoop" else &"climb"
 			elif not state.onGround:
 				next = &"still"
+	elif state.StateMachineState == player.StTether and player.movement.player_tether.is_wall_held():
+		next = &"danger"
 	if animation != next:
 		play(next)
 

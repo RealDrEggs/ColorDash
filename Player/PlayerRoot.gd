@@ -277,6 +277,10 @@ const StTether: int = 5
 ## Grabbed from outside the ring: how fast the orbit reels in to it (px/s).
 @export var TetherReelSpeed: float = 160.0
 
+## COLOR_SPIN tethers: how long a wall holds you, sweating, before the tether
+## lets go (s). Swap colour in that time to swing back the other way.
+@export var TetherWallHoldTime: float = 0.5
+
 #endregion
 
 #region Launch

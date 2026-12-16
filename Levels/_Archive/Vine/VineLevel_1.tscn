@@ -354,6 +354,7 @@ TetherMinRadius = 12.0
 
 [node name="ColorTether" parent="." unique_id=387836628 instance=ExtResource("ColorTetherScene")]
 position = Vector2(80, 16)
+behavior = 0
 tether_color = 1
 
 [node name="Environment2" type="Node2D" parent="." unique_id=710010449]
