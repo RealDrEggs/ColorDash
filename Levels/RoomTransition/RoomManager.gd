@@ -28,6 +28,9 @@ enum TransitionVelocityMode { PRESERVE, CLEAR }
 
 @export var pan_time: float = 0.45
 
+## Camera zoom for this chapter. 0 uses the zoom set in Camera.tscn.
+@export_range(0.0, 12.0, 0.5, "suffix:x") var camera_zoom: float = 0.0
+
 @export var velocity_mode: TransitionVelocityMode = TransitionVelocityMode.PRESERVE
 
 @export_group("Debug")
@@ -229,6 +232,7 @@ func _place_player_at_start() -> void:
 	var doorway := spawn.get_parent() as RoomGateway
 	if doorway != null:
 		doorway.suppress_arrival(player)
+	get_tree().call_group(CAMERA_FOLLOW_GROUP, "set_chapter_zoom", camera_zoom)
 	get_tree().call_group(CAMERA_FOLLOW_GROUP, "snap_to_player")
 
 	if print_debug:

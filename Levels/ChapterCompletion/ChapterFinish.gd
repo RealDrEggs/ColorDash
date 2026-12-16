@@ -4,9 +4,9 @@ extends Node2D
 @export var finish_area_path: NodePath = NodePath("Area2D")
 @export var records_path := "user://chapter_records.cfg"
 @export_file("*.tscn") var replay_scene_path := ""
-@export var replay_button_text := "Replay chapter"
 @export_file("*.tscn") var alternate_scene_path := ""
 @export var alternate_button_text := ""
+@export var worst_score_text := "5 HOURS (PATRICK)"
 ## Best time needed to open the alternate scene (minutes). 0 = always open.
 ## Beating it once keeps it open, because the saved best time counts.
 @export_range(0.0, 120.0, 0.5, "suffix:min") var alternate_time_limit := 0.0
@@ -20,10 +20,7 @@ var _started_msec := -1
 var _manager: Node
 var _last_room: Node2D
 var _area: Area2D
-var _screen: CanvasLayer
-var _stats: Label
-var _unlock_message: Label
-var _alternate: Button
+var _screen: EndScreen
 var _course_key := ""
 var _start_prompt: CanvasLayer
 var _play_accepted := false
@@ -124,10 +121,10 @@ func _refresh_start_hint() -> void:
 	var text := "Your timer starts when you move.\nHold R for 0.5 seconds to restart."
 	if _has_time_limit():
 		if is_alternate_unlocked():
-			text += "\n\n%s is unlocked!" % alternate_button_text
+			text += "\n\nThe %s is unlocked!" % alternate_button_text
 		else:
 			text += (
-				"\n\nFinish in %s or less to unlock %s."
+				"\n\nFinish in %s or less to unlock the %s."
 				% [_limit_text(), alternate_button_text]
 			)
 	_start_prompt.get_node("Shade/Center/Content/Hint").text = text
@@ -148,29 +145,6 @@ func _limit_text() -> String:
 	return format_time(alternate_time_limit * 60.0).get_slice(".", 0)
 
 
-func _refresh_unlock(was_unlocked: bool) -> void:
-	if _alternate == null or not _has_time_limit():
-		return
-	var unlocked := is_alternate_unlocked()
-	_alternate.disabled = not unlocked
-	_alternate.focus_mode = Control.FOCUS_ALL if unlocked else Control.FOCUS_NONE
-	_alternate.text = alternate_button_text if unlocked else alternate_button_text + " (LOCKED)"
-	_unlock_message.visible = not (unlocked and was_unlocked)
-	if unlocked:
-		_unlock_message.text = "%s UNLOCKED!" % alternate_button_text.to_upper()
-		_unlock_message.add_theme_color_override("font_color", Color("72f8ff"))
-	else:
-		_unlock_message.text = (
-			"%s is locked. You were %s too slow.\nReplay and finish in %s or less to unlock it."
-			% [
-				alternate_button_text,
-				format_time(current_time - alternate_time_limit * 60.0),
-				_limit_text()
-			]
-		)
-		_unlock_message.add_theme_color_override("font_color", Color("f2ab37"))
-
-
 func _sync_finish() -> void:
 	var ordered := _manager.get_children()
 	if ordered.is_empty():
@@ -189,6 +163,12 @@ func _sync_finish() -> void:
 		var records := ConfigFile.new()
 		if records.load(records_path) == OK:
 			best_time = float(records.get_value(_course_key, "best_time", -1.0))
+
+
+## The pause menu calls this, so time spent paused does not count in the run.
+func skip_time(msec: int) -> void:
+	if _started_msec >= 0:
+		_started_msec += msec
 
 
 func _process(_delta: float) -> void:
@@ -270,8 +250,8 @@ func finish_run() -> void:
 	if progress != null:
 		progress.call("complete_level", _manager.player, _manager._current_room)
 		strawberries_collected = progress.earned_count
-	var was_unlocked := is_alternate_unlocked()
-	if best_time < 0.0 or current_time < best_time:
+	var new_best := best_time < 0.0 or current_time < best_time
+	if new_best:
 		best_time = current_time
 		var records := ConfigFile.new()
 		records.load(records_path)
@@ -279,20 +259,39 @@ func finish_run() -> void:
 		var error := records.save(records_path)
 		if error != OK:
 			push_warning("Could not save chapter best time: " + error_string(error))
-	_stats.text = (
-		"Best time:  %s\nCurrent time:  %s\nTotal Deaths:  %d\nStrawberries:  %d / %d\nWorst score:  5 Hours (Patrick)"
-		% [
-			format_time(best_time),
-			format_time(current_time),
-			total_deaths,
-			strawberries_collected,
-			total_strawberries
-		]
-	)
-	_refresh_unlock(was_unlocked)
-	_screen.show()
 	get_tree().paused = true
-	_screen.get_node("Overlay/Center/Panel/Content/Replay").grab_focus()
+	_show_results(new_best)
+
+
+func _show_results(new_best: bool) -> void:
+	var has_next := not alternate_scene_path.is_empty() and not alternate_button_text.is_empty()
+	var next := alternate_button_text.to_upper()
+	var locked := has_next and not is_alternate_unlocked()
+	# Beating the time once keeps the next level open, so a slow run can still be fine.
+	var in_time := not _has_time_limit() or _to_msec(current_time) <= _to_msec(alternate_time_limit * 60.0)
+	var title := "MADE IT!" if in_time else "FINISHED"
+	var tag := "CLEARED"
+	if _has_time_limit():
+		tag = next + (" LOCKED" if locked else " UNLOCKED")
+	if locked:
+		title = "TOO SLOW"
+	var limit := roundi(alternate_time_limit * 60.0)
+	_screen.open({
+		"title": title,
+		"format": format_time,
+		"time": current_time,
+		"best": best_time,
+		"new_best": new_best,
+		"good": in_time,
+		"worst": worst_score_text,
+		"deaths": total_deaths,
+		"berries": strawberries_collected,
+		"total_berries": total_strawberries,
+		"tag": tag,
+		"locked": locked,
+		"beat": "BEAT %d:%02d" % [floori(limit / 60.0), limit % 60],
+		"next": next if has_next and not locked else "",
+	})
 
 
 static func _to_msec(seconds: float) -> int:
@@ -308,63 +307,10 @@ static func format_time(seconds: float) -> String:
 
 
 func _build_screen() -> void:
-	_screen = CanvasLayer.new()
-	_screen.name = "Results"
-	_screen.layer = 100
+	_screen = preload("res://UI/EndScreen/EndScreen.tscn").instantiate()
 	add_child(_screen)
-	var overlay := ColorRect.new()
-	overlay.name = "Overlay"
-	overlay.color = Color(0.025, 0.035, 0.065, 0.94)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_screen.add_child(overlay)
-	var center := CenterContainer.new()
-	center.name = "Center"
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(center)
-	var panel := PanelContainer.new()
-	panel.name = "Panel"
-	panel.custom_minimum_size = Vector2(680, 380)
-	center.add_child(panel)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("172039")
-	style.content_margin_left = 48
-	style.content_margin_right = 48
-	style.content_margin_top = 32
-	style.content_margin_bottom = 32
-	panel.add_theme_stylebox_override("panel", style)
-	var content := VBoxContainer.new()
-	content.name = "Content"
-	content.add_theme_constant_override("separation", 26)
-	panel.add_child(content)
-	var title := Label.new()
-	title.text = "CHAPTER COMPLETE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 42)
-	content.add_child(title)
-	_stats = Label.new()
-	_stats.add_theme_font_size_override("font_size", 30)
-	content.add_child(_stats)
-	_unlock_message = Label.new()
-	_unlock_message.name = "UnlockMessage"
-	_unlock_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_unlock_message.add_theme_font_size_override("font_size", 28)
-	_unlock_message.hide()
-	content.add_child(_unlock_message)
-	var replay := Button.new()
-	replay.name = "Replay"
-	replay.text = replay_button_text
-	replay.add_theme_font_size_override("font_size", 26)
-	replay.pressed.connect(_replay)
-	content.add_child(replay)
-	if not alternate_scene_path.is_empty() and not alternate_button_text.is_empty():
-		var alternate := Button.new()
-		alternate.name = "Alternate"
-		alternate.text = alternate_button_text
-		alternate.add_theme_font_size_override("font_size", 26)
-		alternate.pressed.connect(_open_alternate)
-		content.add_child(alternate)
-		_alternate = alternate
-	_screen.hide()
+	_screen.replay_chosen.connect(_replay)
+	_screen.next_chosen.connect(_open_alternate)
 
 
 func _replay() -> void:

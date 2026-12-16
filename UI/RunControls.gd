@@ -16,6 +16,7 @@ func _ready() -> void:
  _hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
  layer.add_child(_hint)
  _hint.hide()
+ add_child(preload("res://UI/PauseMenu/PauseMenu.tscn").instantiate())
 
 func _notification(what: int) -> void:
  if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -44,6 +45,7 @@ func _process(_delta: float) -> void:
   restart_run()
 
 func restart_run() -> void:
+ $PauseMenu.close()
  get_tree().paused = false
  Engine.time_scale = 1.0
  var error := get_tree().reload_current_scene()

@@ -35,9 +35,9 @@ This Mac build is not yet notarized by Apple. macOS may show a warning when you 
 Only continue if you downloaded the game from a source you trust.
 
 1. Extract the downloaded ZIP file.
-2. Try to open `Red&Blue.app` once.
+2. Try to open `RedAndBlue.app` once.
 3. If macOS blocks it, open **Apple menu → System Settings → Privacy & Security**.
-4. Scroll to **Security** and click **Open Anyway** for Red & Blue.
+4. Scroll to **Security** and click **Open Anyway** for RedAndBlue.
 5. Enter your Mac password if requested, then click **Open**.
 
 You only need to do this once. macOS will remember the exception for future launches.

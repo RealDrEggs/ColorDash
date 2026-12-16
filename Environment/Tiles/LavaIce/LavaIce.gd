@@ -2,18 +2,30 @@ extends TileMapLayer
 ## Same painted tiles: blue player = ice, yellow/red player = lethal lava.
 
 var _lava := false
-const SURFACE_SHADER := preload("res://Environment/Tiles/LavaIce/IceGlint.gdshader")
+const SURFACE_SHADER := preload("res://Environment/Tiles/LavaIce/IceFrost.gdshader")
 const HIDDEN_SHADER := preload("res://Environment/Tiles/LavaIce/HiddenSurface.gdshader")
 const LAVA_SCENE := preload("res://Environment/Tiles/Lava/Lava.tscn")
 var _surface_material: ShaderMaterial
 var _hidden_material: ShaderMaterial
 var _lava_visual: TileMapLayer
+var _mask_local_origin := Vector2.ZERO
 
-@export_group("Ice Glints")
-@export_range(0.0, 1.0, 0.01) var ice_glint_density := 0.25
-@export_range(8.0, 48.0, 1.0, "suffix:px") var ice_glint_spacing := 8.0
-@export_range(0.3, 8.0, 0.05, "suffix:s") var ice_glint_lifetime := 2.4
-@export var ice_glint_color := Color(0.92, 1.0, 1.0, 0.70)
+@export_group("Ice Look")
+## Glacier frost look (IceFrost.gdshader). Defaults = the chosen "deep glacier".
+@export var ice_color := Color(0.55, 0.80, 1.0)
+@export var ice_dark := Color(0.10, 0.22, 0.42)
+## White frost rim on every edge (px).
+@export_range(0.0, 6.0, 0.1) var frost_edge := 1.0
+## Extra snow on top surfaces (px).
+@export_range(0.0, 8.0, 0.1) var top_frost := 1.5
+## How far in from the edge the ice reaches its darkest (px).
+@export_range(2.0, 12.0, 0.5) var depth := 12.0
+@export_range(2.0, 6.0, 1.0) var tones := 4.0
+## Size of the angular ice cells (px) and how strong they are.
+@export_range(4.0, 64.0, 1.0) var facet_size := 12.0
+@export_range(0.0, 1.0, 0.05) var facets := 0.8
+@export_range(0.0, 1.0, 0.05) var shine := 0.5
+@export_range(0.0, 1.0, 0.05) var sparkle := 0.6
 
 @export_group("Rising Surface")
 ## Disabled by default. Enable this on a level's LavaIce instance.
@@ -31,10 +43,9 @@ var _rise_reset_connected := false
 func _ready() -> void:
 	_surface_material = ShaderMaterial.new()
 	_surface_material.shader = SURFACE_SHADER
-	_surface_material.set_shader_parameter("glint_density", ice_glint_density)
-	_surface_material.set_shader_parameter("glint_spacing", ice_glint_spacing)
-	_surface_material.set_shader_parameter("glint_lifetime", ice_glint_lifetime)
-	_surface_material.set_shader_parameter("glint_color", ice_glint_color)
+	_apply_ice_look()
+	_build_ice_mask()
+	changed.connect(_build_ice_mask)
 	_hidden_material = ShaderMaterial.new()
 	_hidden_material.shader = HIDDEN_SHADER
 	material = _surface_material
@@ -52,6 +63,42 @@ func _ready() -> void:
 		# stationary CharacterBody can be left inside the moving tile collision.
 		process_physics_priority = -90
 		_connect_rise_reset.call_deferred()
+
+
+func _apply_ice_look() -> void:
+	var params := {
+		"ice_color": ice_color, "ice_dark": ice_dark, "frost_edge": frost_edge,
+		"top_frost": top_frost, "depth": depth, "tones": tones,
+		"facet_size": facet_size, "facets": facets, "shine": shine, "sparkle": sparkle,
+	}
+	for key in params:
+		_surface_material.set_shader_parameter(key, params[key])
+
+
+## The frost shader can't see neighbouring tiles, so give it a 1-pixel-per-cell
+## map of where ice is; edges, frost and snow then follow the real shape.
+func _build_ice_mask() -> void:
+	var cells := get_used_cells()
+	if cells.is_empty():
+		return
+	var rect := Rect2i(cells[0], Vector2i.ONE)
+	for c in cells:
+		rect = rect.expand(c).expand(c + Vector2i.ONE)
+	var image := Image.create(rect.size.x, rect.size.y, false, Image.FORMAT_R8)
+	for c in cells:
+		image.set_pixelv(c - rect.position, Color(1, 0, 0))
+	var cell := Vector2(tile_set.tile_size)
+	_surface_material.set_shader_parameter("ice_mask", ImageTexture.create_from_image(image))
+	_surface_material.set_shader_parameter("mask_size", Vector2(rect.size))
+	_surface_material.set_shader_parameter("cell_size", cell.x)
+	_mask_local_origin = Vector2(rect.position) * cell
+	_sync_mask_origin()
+
+
+## The shader works in world pixels; keep the map under the tiles if this layer moves.
+func _sync_mask_origin() -> void:
+	if _surface_material != null:
+		_surface_material.set_shader_parameter("mask_origin", to_global(_mask_local_origin))
 
 
 func _connect_room_activation() -> void:
@@ -98,8 +145,6 @@ func _on_color_changed(_previous: int, current: int) -> void:
 
 func _apply_color(current: int) -> void:
 	_lava = current == ColorState.PlayerColor.RED
-	_surface_material.set_shader_parameter("top_color", Color(0.75, 0.95, 1.0))
-	_surface_material.set_shader_parameter("bottom_color", Color(0.25, 0.65, 0.8))
 	# Orange uses the actual Lava.tscn child; blue keeps this tilemap's ice.
 	material = _hidden_material if _lava else _surface_material
 	collision_enabled = not _lava
@@ -146,6 +191,7 @@ func on_player_collision(player: PlayerRoot, _incoming_speed: Vector2) -> void:
 		player.get_death().die()
 
 func _physics_process(delta: float) -> void:
+	_sync_mask_origin()
 	# Room managers spawn the player after their child rooms are ready. Retry until
 	# the player exists so a rising surface never misses its respawn reset signal.
 	if rises and not _rise_reset_connected:
