@@ -211,6 +211,13 @@ func _apply_direction_input() -> void:
 	_direction = signf(cross)
 
 
+## From the player's body to the anchor they are swinging around; zero when free.
+func get_anchor_offset() -> Vector2:
+	if not is_instance_valid(active) or state.StateMachineState != player.StTether:
+		return Vector2.ZERO
+	return active.global_position - _center()
+
+
 ## Stuck against a wall and about to lose the tether (the sweat warning).
 func is_wall_held() -> bool:
 	return is_instance_valid(active) and _wall_held

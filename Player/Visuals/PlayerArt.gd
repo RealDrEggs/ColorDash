@@ -5,6 +5,11 @@ const DRESS_SHADER: Shader = preload("res://Shaders/PlayerTemplate.gdshader")
 const ART_TEXTURE: Texture2D = preload("res://Player/Art/Template/Idle.png")
 const DEFAULT_FRAMES: SpriteFrames = preload("res://Player/Art/Template/CharacterFrames.tres")
 
+## Movement is in whole pixels, with the leftover kept for the next tick. The
+## camera moves finer than that, so drawing the rounded position makes the player
+## jiggle on screen. On: draw where the player really is. Looks only.
+@export var draw_exact_position := true
+
 @export var outline_refill_time: float = 0.25
 @export var outline_settle_time: float = 0.12
 @export var outline_charge_color: Color = Color("f2eee3")
@@ -14,6 +19,14 @@ const DEFAULT_FRAMES: SpriteFrames = preload("res://Player/Art/Template/Characte
 	set(value):
 		color = value
 		_update_dress()
+
+## Seconds to ease onto the pixel grid when an axis stops moving.
+const EXACT_BLEND_TIME := 0.08
+
+## How far the art is drawn from the player's rounded position (px).
+var exact_offset := Vector2.ZERO
+var _exact_blend := Vector2.ZERO
+var _rest_position := Vector2.ZERO
 
 var art_scale: float:
 	get:
@@ -39,6 +52,9 @@ var _outline_initialized := false
 
 func _ready() -> void:
 	player = get_parent() as PlayerRoot
+	_rest_position = position
+	# After the player has moved, before the camera (100) looks at the art.
+	process_physics_priority = 50
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if texture == null:
 		texture = ART_TEXTURE
@@ -147,6 +163,38 @@ func _process(delta: float) -> void:
 		_set_pose(pose)
 	else:
 		_advance_animation(delta)
+
+
+func _physics_process(delta: float) -> void:
+	_update_exact_offset(delta)
+	position = _rest_position + exact_offset
+
+
+func _update_exact_offset(delta: float) -> void:
+	exact_offset = Vector2.ZERO
+	if (
+		not draw_exact_position
+		or player == null
+		or player.movement == null
+		or player.movement.movement_state == null
+		or not player.movement.movement_enabled
+		or player.get_death().is_dead
+	):
+		_exact_blend = Vector2.ZERO
+		return
+	var collision := player.movement.player_collision
+	var leftover := Vector2(collision.xRemainder, collision.yRemainder)
+	var speed := player.movement.movement_state.Speed
+	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
+		var moving := absf(speed[axis]) > 1.0
+		_exact_blend[axis] = move_toward(_exact_blend[axis], 1.0 if moving else 0.0, delta / EXACT_BLEND_TIME)
+		if is_zero_approx(leftover[axis]) or _exact_blend[axis] <= 0.0:
+			continue
+		# Never drawn into the wall or floor the player is pressed against.
+		var step := Vector2.ZERO
+		step[axis] = signf(leftover[axis])
+		if not player.test_move(player.global_transform, step):
+			exact_offset[axis] = leftover[axis] * _exact_blend[axis]
 
 
 func _movement_animation(state: PlayerMovementState) -> StringName:

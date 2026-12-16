@@ -22,6 +22,9 @@ const CAMERA_FOLLOW_GROUP: StringName = &"camera_follow"
 @export_storage var vertical_turn_ease_time: float = 0.18
 ## Gentle extra follow as a falling character enters the lower part of the frame.
 @export_storage var fall_catchup_strength: float = 1.5
+@export_group("Tether")
+## While swinging, frame the tether instead of the player, so the view holds still.
+@export var hold_on_tether := true
 @export_group("Color Block Travel")
 ## Upward view lead during forced ejection, in world pixels (Celeste red dash uses 48).
 @export var block_travel_lookahead: float = 48.0
@@ -384,5 +387,10 @@ func _vertical_subject_y() -> float:
 
 func _normal_target() -> Vector2:
 	var target := player.global_position + framing_offset
+	if player.player_visual != null:
+		target.x += player.player_visual.exact_offset.x   # y already follows the art
 	target.y = _vertical_subject_y() + framing_offset.y + (0.5 - vertical_screen_fraction) * _get_world_view_size().y - vertical_margin
+	if hold_on_tether and player.movement != null and player.movement.player_tether != null:
+		# The swing is centred on the anchor, so let the anchor stand in for the player.
+		target += player.movement.player_tether.get_anchor_offset()
 	return target

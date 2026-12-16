@@ -24,6 +24,7 @@ func _process(_delta: float) -> void:
 	visible = true
 	var state := player.movement.movement_state
 	flip_h = state.Facing < 0
+	position = player.player_visual.exact_offset   # stay on the drawn player
 	# Climb-jump sweat gets to finish after leaving the wall.
 	if animation == &"jump" and is_playing():
 		return
