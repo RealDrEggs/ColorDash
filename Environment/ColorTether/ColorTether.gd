@@ -1,8 +1,10 @@
 @tool
 extends Node2D
 class_name ColorTether
-## ColorTether anchor, in two styles (see `behavior`). A player it grabs is
-## tethered and orbits this point like a clock hand (see PlayerTether.gd).
+## ColorTether anchor. A player of either colour inside `radius` is tethered.
+## Their colour picks the way round: yellow goes clockwise, blue
+## counter-clockwise, and swapping turns the swing around. They
+## orbit this point like a clock hand (see PlayerTether.gd).
 ## Feel/tuning shared by all anchors lives on the player (PlayerRoot > Tether);
 ## per-anchor settings are the identity colour, radius and the visuals below.
 ##
@@ -12,18 +14,10 @@ class_name ColorTether
 
 const GROUP: StringName = &"color_tethers"
 
-## MATCH_COLOR: grabs only a player of tether_color. Swapping colour lets go.
-## COLOR_SPIN: grabs either colour. Colour picks the way round: yellow goes
-## clockwise, blue counter-clockwise, and swapping turns the swing around.
-enum Behavior { MATCH_COLOR, COLOR_SPIN }
-
-@export var behavior: Behavior = Behavior.COLOR_SPIN:
-	set(value):
-		behavior = value
-		_refresh_tint()
-		queue_redraw()
-## MATCH_COLOR only.
-@export_enum("RED", "BLUE") var tether_color: int = ColorState.PlayerColor.RED:
+## This branch only has the spin style. Both styles, side by side, are on
+## mechanic/tether. The colour below belongs to the other style and is kept only
+## so levels that saved it still load.
+@export_storage var tether_color: int = ColorState.PlayerColor.RED:
 	set(value):
 		tether_color = value
 		_refresh_tint()
@@ -81,7 +75,7 @@ func _ready() -> void:
 
 
 func spins_by_color() -> bool:
-	return behavior == Behavior.COLOR_SPIN
+	return true
 
 
 ## COLOR_SPIN direction for a player colour: +1 clockwise, -1 counter-clockwise.
