@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dogo5nicfod3r"]
+
+[ext_resource type="PackedScene" uid="uid://1cujqdou05lf" path="res://Levels/_Archive/Tether/TetherChunk1.tscn" id="1_kjn4s"]
+[ext_resource type="PackedScene" uid="uid://byypr61yixk3t" path="res://Levels/_Archive/Tether/TetherChunk2.tscn" id="2_26k1w"]
+
+[node name="Chapter2FirstPass" type="Node2D" unique_id=839638958]
+
+[node name="TetherChunk1" parent="." unique_id=941732576 instance=ExtResource("1_kjn4s")]
+
+[node name="TetherChunk2" parent="." unique_id=1976886235 instance=ExtResource("2_26k1w")]
+position = Vector2(328, -184)
