@@ -3,10 +3,15 @@ class_name PlayerTether
 ## ColorTether state: orbit an anchor like a clock hand.
 ##
 ## Rules (designed for predictability, Celeste-style):
-## - Attach: the player is the anchor's colour AND their body centre is inside
-##   its radius. No button needed. Blocked for TetherRegrabLockTime after
+## - Attach: the player is the anchor's colour AND their TetherCatchBox touches
+##   its ring. No button needed. Blocked for TetherRegrabLockTime after
 ##   leaving that anchor, unless the player swaps colour away and back.
 ## - Orbit radius = distance at the moment of attaching (no snapping/teleport).
+##   Caught from outside the ring, it reels in to the ring at TetherReelSpeed.
+## - After a colour swap lets go, swapping back within TetherRecatchTime also
+##   catches up to TetherRecatchMargin outside the ring. Orbits sit on the ring's
+##   edge, so a release leaves it within a frame and a quick double swap would
+##   otherwise always miss.
 ## - Direction comes from how the player was moving around the anchor
 ##   (e.g. above it moving right = clockwise, below it moving right =
 ##   counter-clockwise). Not moving / moving straight at it: facing decides
@@ -36,6 +41,7 @@ var _direction_grace := 0.0
 var _regrab_lock_timer := 0.0
 var _last_color := -1
 var _locked: WeakRef
+var _recatch_timer := 0.0      # > 0 shortly after a colour swap let go of _locked
 
 
 func setup(
@@ -68,6 +74,7 @@ func _current_color() -> int:
 
 func update_timers(delta: float) -> void:
 	_regrab_lock_timer = maxf(0.0, _regrab_lock_timer - delta)
+	_recatch_timer = maxf(0.0, _recatch_timer - delta)
 	# A deliberate colour swap clears the lock: swap away and back to re-grab now.
 	var color := _current_color()
 	if color != _last_color:
@@ -77,6 +84,13 @@ func update_timers(delta: float) -> void:
 			if is_instance_valid(locked):
 				locked.finish_lock_fast()
 		_regrab_lock_timer = 0.0
+
+
+## Distance from a point to the nearest part of the player's catch box.
+func _catch_distance(point: Vector2) -> float:
+	var size := player.TetherCatchBox
+	var top_left := player.global_position - Vector2(size.x * 0.5, size.y)
+	return point.distance_to(point.clamp(top_left, top_left + size))
 
 
 ## The anchor the player would attach to this frame, or null.
@@ -95,7 +109,10 @@ func find_candidate() -> ColorTether:
 		if _regrab_lock_timer > 0.0 and _locked != null and _locked.get_ref() == anchor:
 			continue
 		var distance := centre.distance_to(anchor.global_position)
-		if distance <= anchor.radius and distance < best_distance:
+		var reach := anchor.radius
+		if _recatch_timer > 0.0 and _locked != null and _locked.get_ref() == anchor:
+			reach += player.TetherRecatchMargin
+		if _catch_distance(anchor.global_position) <= reach and distance < best_distance:
 			best = anchor
 			best_distance = distance
 	return best
@@ -201,7 +218,9 @@ func TetherUpdate(delta: float) -> int:
 	if not is_instance_valid(active):
 		return _release(false)
 	if _current_color() != active.tether_color:
-		return _release(false)
+		var next := _release(false)
+		_recatch_timer = player.TetherRecatchTime
+		return next
 	if state.jump_pressed:
 		if player.TetherJumpReleases:
 			return _release(true)
@@ -228,6 +247,8 @@ func TetherUpdate(delta: float) -> int:
 	var rate := player.TetherOverspeedDecel if _speed > player.TetherOrbitSpeed else player.TetherAccel
 	_speed = move_toward(_speed, player.TetherOrbitSpeed, rate * delta)
 
+	if _radius > active.radius:
+		_radius = move_toward(_radius, maxf(active.radius, player.TetherMinRadius), player.TetherReelSpeed * delta)
 	var next_angle := _angle + _direction * _speed / _radius * delta
 	var goal := active.global_position + Vector2.from_angle(next_angle) * _radius - _center_offset()
 	var motion := goal - player.global_position
@@ -295,4 +316,5 @@ func _clear() -> void:
 		_locked = weakref(active)
 	active = null
 	_direction_grace = 0.0
+	_recatch_timer = 0.0
 	_regrab_lock_timer = player.TetherRegrabLockTime

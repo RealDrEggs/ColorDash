@@ -17,7 +17,7 @@ const GROUP: StringName = &"color_tethers"
 		tether_color = value
 		_refresh_tint()
 		queue_redraw()
-## Attach range, measured from this node to the player's body centre.
+## Attach range: the ring the player's TetherCatchBox has to touch.
 @export_range(8.0, 160.0, 1.0, "suffix:px") var radius: float = 40.0:
 	set(value):
 		radius = value
