@@ -218,14 +218,14 @@ const StTether: int = 5
 
 ## How fast a fast orbit slows down to TetherOrbitSpeed (px/s per second).
 ## Lower = big entry speed (supers, hypers, ultras) carries into the swing longer.
-@export var TetherOverspeedDecel: float = 700.0
+@export var TetherOverspeedDecel: float = 200.0
 
 ## Hard cap on the speed carried into the swing. Your whole incoming speed is
 ## redirected along the circle, up to this.
 @export var TetherMaxEntrySpeed: float = 1000.0
 
 ## Orbits never get tighter than this (px), even if attached near the centre.
-@export var TetherMinRadius: float = 8.0
+@export var TetherMinRadius: float = 12.0
 
 ## On: Jump lets go of the tether. Off: Jump is ignored while tethered and
 ## only swapping colour (or dashing) lets go.
