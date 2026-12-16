@@ -6,4 +6,5 @@
 [node name="OneWayPlatforms" type="TileMapLayer" unique_id=1127259902]
 texture_filter = 1
 tile_set = ExtResource("Tiles")
+physics_quadrant_size = 1
 script = ExtResource("2_rojwc")
