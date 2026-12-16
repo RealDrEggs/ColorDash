@@ -17,6 +17,7 @@ const SURFACE := preload("res://Environment/Tiles/Adve/tiles.png")
 var _material: ShaderMaterial
 var _time := 0.0
 var _ripples: Array[Vector4] = []
+var _shown_color := ColorState.PlayerColor.RED
 
 func _enter_tree() -> void:
 	add_to_group(&"water_regions")
@@ -30,8 +31,21 @@ func _ready() -> void:
 	$Body.material = _material
 	_update_geometry()
 	set_process(not Engine.is_editor_hint())
+	if not Engine.is_editor_hint():
+		_follow_player_color()
 	$BackBufferCopy.visible = not Engine.is_editor_hint()
 	$Body.visible = not Engine.is_editor_hint()
+
+# Follow a swap from its start, so the surface does not wait for a block ejection.
+func _follow_player_color() -> void:
+	var system := ColorSystemRoot.instance
+	var state := system.color_state
+	var show_current := func(_color: int) -> void: _shown_color = state.current_color
+	_shown_color = state.current_color
+	state.initial_color_set.connect(show_current)
+	system.color_transaction_started.connect(func(_old: int, new: int) -> void: _shown_color = new)
+	system.color_transaction_finished.connect(show_current)
+	system.color_transaction_failed.connect(show_current)
 
 func _update_geometry() -> void:
 	queue_redraw()
@@ -62,7 +76,7 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter("reflection_depth",reflection_depth)
 	_material.set_shader_parameter("wave_strength",wave_strength)
 	_material.set_shader_parameter("water_color",water_color)
-	var orange := ColorSystemRoot.instance.color_state.current_color == ColorState.PlayerColor.RED
+	var orange := _shown_color == ColorState.PlayerColor.RED
 	_material.set_shader_parameter("orange_surface",orange)
 	_material.set_shader_parameter("surface_color",Color("f2ab37") if orange else Color("72f8ff"))
 	for i in range(_ripples.size()-1,-1,-1):
