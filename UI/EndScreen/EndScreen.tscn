@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://UI/EndScreen/EndScreen.gd" id="1_end"]
+
+[node name="EndScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 84
+visible = false
+script = ExtResource("1_end")
+
+[node name="Art" type="Node2D" parent="."]
+texture_filter = 1
+scale = Vector2(8, 8)
+
+[node name="Words" type="Node2D" parent="."]

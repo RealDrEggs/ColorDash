@@ -73,17 +73,23 @@ void fragment() {
 		light = max(light, light_color[i].rgb * pow(fade, glow_falloff));
 	}
 
-	float block = 0.0;
-	for (int i = 0; i < solid_count; i++) {
-		if (distance_to(solid_rect[i], here) <= 0.0) {
-			block = 1.0;
-		}
-	}
 	// Blocks are often painted on under the terrain, so only protect pixels that
 	// really show the block: its bright face, or its near-black blue outline.
 	float brightest = max(col.r, max(col.g, col.b));
 	float is_outline = col.r < 0.02 && col.b > 0.1 && col.b < 0.2 ? 1.0 : 0.0;
-	block *= max(smoothstep(0.605, 0.64, brightest), is_outline);
+	float block = max(smoothstep(0.605, 0.64, brightest), is_outline);
+	// Most of the screen is too dark to be a block, so it skips the search.
+	if (block > 0.0) {
+		float inside = 0.0;
+		for (int i = 0; i < solid_count; i++) {
+			vec4 area = solid_rect[i];
+			if (here.x >= area.x && here.y >= area.y && here.x <= area.z && here.y <= area.w) {
+				inside = 1.0;
+				break;
+			}
+		}
+		block *= inside;
+	}
 
 	// Inactive blocks and spikes: their outline keeps its exact colour, the empty
 	// inside is shaded like everything else.

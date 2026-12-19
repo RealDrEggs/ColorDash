@@ -55,9 +55,11 @@ func _physics_process(delta: float) -> void:
 		return
 	var velocity := maxf(move_speed,0.0) * (-1.0 if direction == 0 else 1.0)
 	_travel = fposmod(_travel+velocity*delta,maxf(loop_width,8.0)*2.0)
+	var player := PlayerLocator.get_player()
+	var player_at := to_local(player.global_position) if player != null else Vector2.INF
 	for body in _tiles:
 		var next := Vector2(_loop_x(body.home.x+body.copy_offset+_travel),body.home.y)
-		body.place(next,loop_left,loop_width)
+		body.place(next,loop_left,loop_width,next.distance_squared_to(player_at) < 4096.0)
 
 func _reset(_player: Node = null) -> void:
 	# Each tile's normal TemporaryPlatforms child handles its own reset.

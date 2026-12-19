@@ -199,6 +199,10 @@ const StTether: int = 5
 @export_range(0.1, 1.0, 0.01) var WavedashJumpYMult: float = 0.9
 @export var DashCornerCorrection: int = 4
 @export var DashVFloorSnapDist: int = 3
+## Feet this far under a one-way platform's top still land on it.
+@export_range(0, 8) var OneWayCatchHeight: int = 4
+## Same, during a sideways dash.
+@export_range(0, 8) var OneWayDashCatchHeight: int = 6
 @export var DashAttackTime: float = 0.3
 @export var DodgeSlideSpeedMult: float = 1.2
 

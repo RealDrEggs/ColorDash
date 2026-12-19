@@ -599,40 +599,41 @@ vec2 distort_shape(vec2 centered_position) {
 	);
 
 
-	float left_wave = organic_wave(
+	// Only the side this pixel is on can move it, so only that wave is worked out.
+	float left_wave = snapped_position.x < 0.0 ? organic_wave(
 		normalized_y
 		* distortion_frequency,
 		distortion_time,
 		distortion_seed
 		+ 0.73
-	);
+	) : 0.0;
 
 
-	float right_wave = organic_wave(
+	float right_wave = snapped_position.x > 0.0 ? organic_wave(
 		normalized_y
 		* distortion_frequency,
 		distortion_time,
 		distortion_seed
 		+ 3.17
-	);
+	) : 0.0;
 
 
-	float top_wave = organic_wave(
+	float top_wave = snapped_position.y < 0.0 ? organic_wave(
 		normalized_x
 		* distortion_frequency,
 		distortion_time,
 		distortion_seed
 		+ 6.43
-	);
+	) : 0.0;
 
 
-	float bottom_wave = organic_wave(
+	float bottom_wave = snapped_position.y > 0.0 ? organic_wave(
 		normalized_x
 		* distortion_frequency,
 		distortion_time,
 		distortion_seed
 		+ 9.81
-	);
+	) : 0.0;
 
 
 	// ==================================================
@@ -920,7 +921,10 @@ void fragment() {
 
 	// Dilation of the visible silhouette bridges horizontal/vertical steps,
 	// including the dark contour at a notch. Keep the original rounded outline.
-	if (outline_size > 0.0) {
+	// Inside the block there is no outline to draw, so skip the 8 neighbor tests.
+	// Same for the empty space around an odd-shaped island.
+	float near_shape = (outline_size + side_distortion_amount + vertical_distortion_amount + corner_pixel_size) * 2.5;
+	if (outline_size > 0.0 && content_mask < 0.5 && outer_mask < 0.5 && content_distance < near_shape) {
 		float edge_distance = min(
 			min(shape_distance_at(centered_position + vec2(outline_size, 0.0)),
 				shape_distance_at(centered_position - vec2(outline_size, 0.0))),
@@ -1109,6 +1113,8 @@ void fragment() {
 	);
 
 
+	// Only where the fill shows: not on the outline, nor on hollow inactive blocks.
+	if (content_mask > 0.5 && base_color.a > 0.0) {
 	// ==================================================
 	// FLOATING DIAMONDS
 	// ==================================================
@@ -1342,6 +1348,7 @@ void fragment() {
 		diamond_color.rgb,
 		diamond_alpha
 	);
+	}
 
 
 	// ==================================================

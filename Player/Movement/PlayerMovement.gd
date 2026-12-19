@@ -131,6 +131,7 @@ func update(delta: float) -> void:
 	player_collision.MoveV(movement_state.Speed.y * delta)
 	if not movement_enabled:
 		return
+	player_collision.catch_one_way()
 
 	if movement_state.Speed.y >= 0.0:
 		movement_state.onGround = (player_collision.OnGround())

@@ -17,6 +17,7 @@ size = Vector2(8, 81)
 [node name="Rooms" type="Node2D" parent="." unique_id=1673782464]
 script = ExtResource("3_room_manager")
 pan_time = 0.55
+camera_zoom = 6.0
 
 [node name="LavaLevel1" parent="Rooms" unique_id=761619689 instance=ExtResource("1_by1ij")]
 
@@ -33,9 +34,8 @@ position = Vector2(160, -624)
 position = Vector2(152, -680)
 script = ExtResource("4_5yqlp")
 replay_scene_path = "res://Levels/LavaLevels/LavaRisingClimax.tscn"
-replay_button_text = "Retry Climax"
 alternate_scene_path = "res://Levels/Demo/DemoChapter.tscn"
-alternate_button_text = "Play platforming levels"
+alternate_button_text = "Demo levels"
 
 [node name="Area2D" type="Area2D" parent="Finish" unique_id=1350491542]
 collision_layer = 0

@@ -52,6 +52,7 @@ var _room_transition_target := Vector2.ZERO
 var _room_transition_elapsed := 0.0
 var _room_transition_bounds: CameraBounds
 var _destination_bounds_hold := false
+var _default_zoom := Vector2.ONE
 
 
 func _ready() -> void:
@@ -67,6 +68,7 @@ func _ready() -> void:
 
 		return
 
+	_default_zoom = camera.zoom
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.process_physics_priority = 101
 	camera.set_as_top_level(false)
@@ -319,6 +321,11 @@ func _find_camera() -> Camera2D:
 
 func _find_player() -> PlayerRoot:
 	return PlayerLocator.get_player()
+
+
+## A chapter can ask for its own zoom. 0 goes back to the one in Camera.tscn.
+func set_chapter_zoom(zoom: float) -> void:
+	camera.zoom = Vector2(zoom, zoom) if zoom > 0.0 else _default_zoom
 
 
 func snap_to_player() -> void:

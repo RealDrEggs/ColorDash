@@ -2,6 +2,10 @@ extends EnvironmentBody
 class_name CelesteSpike
 
 
+# All of this body's strips in one box, to rule out far-away spikes quickly.
+var _strip_bounds := Rect2()
+
+
 # Celeste/Spikes.cs: a non-solid 3 px strip at the mounting surface.
 # The old authored polygons are retained as strip bounds, never as solids.
 func _ready() -> void:
@@ -11,6 +15,8 @@ func _ready() -> void:
 	super._ready()
 	_set_collision_active(false)
 	add_to_group("spike_hazards")
+	# Only re-check overlaps while a body is actually inside.
+	set_physics_process(false)
 
 
 func _set_collision_active(_active: bool) -> void:
@@ -38,6 +44,9 @@ func _create_hazard_area() -> void:
 		var thickness := 3.0 / maxf(global_transform.y.length(), 0.001)
 		bounds.position.y = bounds.end.y - thickness
 		bounds.size.y = thickness
+		_strip_bounds = (
+			_strip_bounds.merge(bounds) if not _hazard_collision_polygons.is_empty() else bounds
+		)
 		_create_hazard_polygon(
 			PackedVector2Array(
 				[
@@ -50,6 +59,12 @@ func _create_hazard_area() -> void:
 			Transform2D.IDENTITY
 		)
 	_hazard_area.body_entered.connect(_on_hazard_body_entered)
+	_hazard_area.body_entered.connect(_on_body_count_changed)
+	_hazard_area.body_exited.connect(_on_body_count_changed)
+
+
+func _on_body_count_changed(_body: Node2D) -> void:
+	set_physics_process(_hazard_area.monitoring and _hazard_area.has_overlapping_bodies())
 
 
 static func player_rect(player: PlayerRoot, hurtbox: bool) -> Rect2:
@@ -107,6 +122,13 @@ func _try_hit_player(player: PlayerRoot, _incoming_speed: Vector2 = Vector2.INF)
 static func check_player(player: PlayerRoot, forced_contact := false) -> void:
 	# PlayerCollider in Celeste evaluates after player movement. Do not wait
 	# for the next physics broad-phase update to notice a newly entered strip.
+	# This runs for every pixel the player moves, over every spike in the chapter,
+	# so skip the ones that are nowhere near before doing the exact test.
+	var hurt := player_rect(player, true).grow(0.5)
 	for spike in player.get_tree().get_nodes_in_group("spike_hazards"):
-		if spike is CelesteSpike and spike.would_kill(player, forced_contact):
+		if (
+			spike is CelesteSpike
+			and hurt.intersects(spike.global_transform * spike._strip_bounds)
+			and spike.would_kill(player, forced_contact)
+		):
 			spike._hit_player(player)

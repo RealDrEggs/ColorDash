@@ -3,11 +3,25 @@ extends TileMapLayer
 ## End braces appear only where a plank meets a solid tile, including another layer.
 
 const CUTOUT := preload("res://Environment/Tiles/OneWayPlatforms/PlankCutout.gdshader")
+
+
+## The water reflection's copy must hide the same braces as the real planks.
+class ReflectionCopy:
+	extends TileMapLayer
+	var planks: TileMapLayer
+
+	func _use_tile_data_runtime_update(coords: Vector2i) -> bool:
+		return planks._use_tile_data_runtime_update(coords)
+
+	func _tile_data_runtime_update(coords: Vector2i, data: TileData) -> void:
+		planks._tile_data_runtime_update(coords, data)
+
+
 var _caps: Array[ShaderMaterial] = []
 var _support_states: Dictionary = {}
 var _queued := false
 var _refresh_time := 0.0
-var _water_reflection_copy: TileMapLayer
+var _water_reflection_copy: ReflectionCopy
 var _has_one_way_caps := false
 
 func _ready() -> void:
@@ -50,7 +64,8 @@ func _create_water_reflection_copy_if_needed() -> void:
 			break
 	if not has_water:
 		return
-	_water_reflection_copy = TileMapLayer.new()
+	_water_reflection_copy = ReflectionCopy.new()
+	_water_reflection_copy.planks = self
 	_water_reflection_copy.name = "WaterReflectionTerrain"
 	_water_reflection_copy.texture_filter = texture_filter
 	_water_reflection_copy.tile_set = tile_set
@@ -118,6 +133,8 @@ func _refresh_supports() -> void:
 	if next != _support_states:
 		_support_states = next
 		notify_runtime_tile_data_update()
+		if _water_reflection_copy != null:
+			_water_reflection_copy.notify_runtime_tile_data_update()
 
 func _has_solid_tile(point: Vector2, layers: Array[Node]) -> bool:
 	for node in layers:

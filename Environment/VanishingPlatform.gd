@@ -132,14 +132,14 @@ func _start_vanish_cycle() -> void:
 	if trigger_area != null:
 		trigger_area.set_deferred("monitoring", false)
 
-	await get_tree().create_timer(vanish_delay).timeout
+	await get_tree().create_timer(vanish_delay, false).timeout
 
 	if not is_inside_tree():
 		return
 
 	_vanish()
 
-	await get_tree().create_timer(respawn_delay).timeout
+	await get_tree().create_timer(respawn_delay, false).timeout
 
 	if not is_inside_tree():
 		return
@@ -154,7 +154,7 @@ func _start_fall_cycle() -> void:
 	if trigger_area != null:
 		trigger_area.set_deferred("monitoring", false)
 
-	await get_tree().create_timer(fall_delay).timeout
+	await get_tree().create_timer(fall_delay, false).timeout
 
 	if not is_inside_tree():
 		return

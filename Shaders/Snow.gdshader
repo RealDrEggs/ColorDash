@@ -425,9 +425,23 @@ void fragment()
 	// own cell.
 	// ========================================================
 
-	for (int x = -1; x <= 1; x++)
+	// Farthest a flake's pixels can be from its cell: half the biggest flake
+	// (7 blocks wide) plus its drift. Most screen pixels are out of reach of
+	// the neighbor cells, so skipping those saves most of the work.
+	float biggest_flake = 3.5 * pixel_size * (1.0 + size_variation);
+	vec2 reach = vec2(
+		biggest_flake + horizontal_drift * 12.0,
+		biggest_flake + speed_variation * 10.0
+	) + 0.5;
+	vec2 in_cell = snow_space - current_cell * cell_size;
+	int first_x = in_cell.x < reach.x ? -1 : 0;
+	int last_x = in_cell.x > cell_size - reach.x ? 1 : 0;
+	int first_y = in_cell.y < reach.y ? -1 : 0;
+	int last_y = in_cell.y > cell_size - reach.y ? 1 : 0;
+
+	for (int x = first_x; x <= last_x; x++)
 	{
-		for (int y = -1; y <= 1; y++)
+		for (int y = first_y; y <= last_y; y++)
 		{
 			vec2 id =
 				current_cell +
@@ -488,6 +502,14 @@ void fragment()
 					id +
 					vec2(72.1, 43.9)
 				);
+
+
+			// Too far from this flake to touch it: skip the rest.
+			vec2 to_flake = abs(snow_space - (id + vec2(position_x, position_y)) * cell_size);
+			if (to_flake.x > reach.x || to_flake.y > reach.y)
+			{
+				continue;
+			}
 
 
 			float type_random =
