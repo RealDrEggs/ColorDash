@@ -74,6 +74,8 @@ var _yellow_amount := 1.0 # 0 = blue backdrop, 1 = yellow backdrop
 var _color_system: ColorSystemRoot
 var _swapping_to := -1 # player colour during a swap, -1 when not swapping
 var _sent_rects := PackedVector4Array()
+var _spike_strips := {} # spike layer id -> its tiles joined into strips, in layer space
+var _spike_strips_scene: Node
 var _lights_sent := true
 
 @onready var _plain_frame: Color = ScreenFrame.border_color
@@ -203,6 +205,23 @@ func _send_blocks() -> void:
 			if solid and solid_rects.size() < MAX_RECTS:
 				solid_rects.append(edges)
 
+	# Coloured spikes belong to their block, so while they are active they keep
+	# their own colours too. Without this only the pixel touching the block did,
+	# and the rest of each spike went darker.
+	if get_tree().current_scene != _spike_strips_scene:
+		_spike_strips_scene = get_tree().current_scene
+		_spike_strips.clear()
+	for layer: PaintedSpikeLayer in get_tree().get_nodes_in_group("spike_gradient_layers"):
+		if layer.affiliation == ColorState.Affiliation.NEUTRAL or layer.self_modulate.a <= 0.99:
+			continue
+		if not layer.is_visible_in_tree():
+			continue
+		var to_world := layer.get_global_transform()
+		for strip: Rect2 in _strips_of(layer):
+			var area := to_world * strip
+			if view.intersects(area) and solid_rects.size() < MAX_RECTS:
+				solid_rects.append(Vector4(area.position.x, area.position.y, area.end.x, area.end.y))
+
 	_material.set_shader_parameter("solid_count", solid_rects.size())
 	if solid_rects != _sent_rects:
 		_sent_rects = solid_rects.duplicate()
@@ -244,6 +263,56 @@ func _send_lights() -> void:
 func _filled(list: PackedVector4Array) -> PackedVector4Array:
 	list.resize(MAX_RECTS)
 	return list
+
+
+## The layer's spike tiles as a few long rectangles, worked out once per layer.
+func _strips_of(layer: PaintedSpikeLayer) -> Array:
+	var id := layer.get_instance_id()
+	if _spike_strips.has(id):
+		return _spike_strips[id]
+	if not layer.changed.is_connected(_forget_strips):
+		layer.changed.connect(_forget_strips.bind(id))
+	var strips: Array = []
+	if layer.tile_set != null:
+		var rows := {} # row -> columns with a spike
+		for cell: Vector2i in layer.get_used_cells():
+			if not rows.has(cell.y):
+				rows[cell.y] = []
+			rows[cell.y].append(cell.x)
+		var growing := {} # Vector2i(first, last column) -> strip still growing downwards
+		var row_numbers: Array = rows.keys()
+		row_numbers.sort()
+		for row: int in row_numbers:
+			var columns: Array = rows[row]
+			columns.sort()
+			var still_growing := {}
+			var first: int = columns[0]
+			for index in columns.size():
+				var column: int = columns[index]
+				if index + 1 < columns.size() and columns[index + 1] == column + 1:
+					continue
+				var run := Vector2i(first, column)
+				var strip := Rect2i(first, row, column - first + 1, 1)
+				if growing.has(run) and (growing[run] as Rect2i).end.y == row:
+					strip = growing[run]
+					strip.size.y += 1
+					growing.erase(run)
+				still_growing[run] = strip
+				if index + 1 < columns.size():
+					first = columns[index + 1]
+			strips.append_array(growing.values())
+			growing = still_growing
+		strips.append_array(growing.values())
+		var tile := Vector2(layer.tile_set.tile_size)
+		for index in strips.size():
+			var cells: Rect2i = strips[index]
+			strips[index] = Rect2(Vector2(cells.position) * tile, Vector2(cells.size) * tile)
+	_spike_strips[id] = strips
+	return strips
+
+
+func _forget_strips(id: int) -> void:
+	_spike_strips.erase(id)
 
 
 func _block_material(region: PaintedColorRegion) -> ShaderMaterial:
