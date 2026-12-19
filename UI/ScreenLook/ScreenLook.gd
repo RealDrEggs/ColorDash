@@ -17,7 +17,10 @@ const SPIKE_OUTLINE := preload("res://UI/ScreenLook/SpikeOutlineOnly.gdshader")
 @export_group("Colour blocks")
 ## On: blocks keep their own colours, with no darkness or dots on them.
 @export var blocks_skip_look := true: set = _set_blocks_skip_look
-## Inactive blocks and their spikes are only an outline, in these colours.
+## How much of their faded colour inactive blocks and spikes keep inside the
+## outline. 0 is only the outline, 1 is the full faded look.
+@export_range(0.0, 1.0, 0.05) var inactive_fill := 1.0
+## Inactive blocks and their spikes get a solid outline in these colours.
 @export var inactive_yellow_outline := Color(0.76, 0.62, 0.48)
 @export var inactive_blue_outline := Color(0.52, 0.61, 0.71)
 
@@ -239,8 +242,8 @@ func _block_material(region: PaintedColorRegion) -> ShaderMaterial:
 	return null
 
 
-## Hides the block's fill and draws its outline solid. Only its material changes; the
-## original colours are kept on it for _show_filled().
+## Draws the block's outline solid and its fill as faded as `inactive_fill` says.
+## Only its material changes; the original colours are kept on it for _show_filled().
 func _show_outline_only(material: ShaderMaterial, outline: Color, opacity: float) -> void:
 	if material == null:
 		return
@@ -249,8 +252,11 @@ func _show_outline_only(material: ShaderMaterial, outline: Color, opacity: float
 		for id: StringName in [&"outline_color", &"top_color", &"bottom_color"]:
 			original[id] = material.get_shader_parameter(id)
 		material.set_meta(ORIGINAL, original)
-		material.set_shader_parameter(&"top_color", Color(original[&"top_color"], 0.0))
-		material.set_shader_parameter(&"bottom_color", Color(original[&"bottom_color"], 0.0))
+	var kept: Dictionary = material.get_meta(ORIGINAL)
+	for id: StringName in [&"top_color", &"bottom_color"]:
+		var fill := Color(kept[id], kept[id].a * inactive_fill)
+		if material.get_shader_parameter(id) != fill:
+			material.set_shader_parameter(id, fill)
 	# The whole block is faded to `opacity`; undo that for the outline.
 	var color := Color(outline, 1.0 / maxf(opacity, 0.01))
 	if material.get_shader_parameter(&"outline_color") != color:
@@ -289,6 +295,8 @@ func _show_spikes_outline_only(layer: PaintedSpikeLayer, outline: Color) -> void
 			material.shader = SPIKE_OUTLINE
 		if material.get_shader_parameter(&"line_color") != outline:
 			material.set_shader_parameter(&"line_color", outline)
+		if material.get_shader_parameter(&"fill") != inactive_fill:
+			material.set_shader_parameter(&"fill", inactive_fill)
 
 
 func _show_spikes_filled(layer: PaintedSpikeLayer) -> void:
