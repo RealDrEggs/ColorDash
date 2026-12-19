@@ -39,7 +39,8 @@ extends CanvasLayer
 		line_color = value
 		_apply()
 
-@onready var _frame: ColorRect = $Frame
+# Four strips instead of one full-screen sheet: the clear middle costs nothing.
+@onready var _strips: Array[ColorRect] = [$Frame, $FrameBottom, $FrameLeft, $FrameRight]
 
 
 func _ready() -> void:
@@ -61,9 +62,18 @@ func _apply() -> void:
 		ProjectSettings.get_setting("display/window/size/viewport_width"),
 		ProjectSettings.get_setting("display/window/size/viewport_height")
 	)
-	_frame.position = Vector2.ZERO
-	_frame.size = screen_size
-	var frame_material := _frame.material as ShaderMaterial
+	var edge := minf((frame_width + corner_radius + 1.0) * pixel_size, screen_size.y * 0.5)
+	var middle := screen_size.y - edge * 2.0
+	var areas: Array[Rect2] = [
+		Rect2(0.0, 0.0, screen_size.x, edge),
+		Rect2(0.0, screen_size.y - edge, screen_size.x, edge),
+		Rect2(0.0, edge, edge, middle),
+		Rect2(screen_size.x - edge, edge, edge, middle),
+	]
+	for i in _strips.size():
+		_strips[i].position = areas[i].position
+		_strips[i].size = areas[i].size
+	var frame_material := _strips[0].material as ShaderMaterial
 	frame_material.set_shader_parameter("screen_size", screen_size)
 	frame_material.set_shader_parameter("pixel_size", pixel_size)
 	frame_material.set_shader_parameter("frame_width", frame_width)

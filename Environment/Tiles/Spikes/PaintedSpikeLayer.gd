@@ -263,7 +263,21 @@ func _refresh_gradient_materials() -> void:
 	if tile_set == null or not _uses_authored_colors() or not match_block_gradient:
 		_notify_gradient_visuals()
 		return
-	var regions := get_tree().get_nodes_in_group("painted_color_regions")
+	var cells := Rect2(get_used_rect())
+	var tile := Vector2(tile_set.tile_size)
+	var area := global_transform * Rect2(cells.position * tile, cells.size * tile).grow(tile.x)
+	var regions: Array[PaintedColorRegion] = []
+	for region in get_tree().get_nodes_in_group("painted_color_regions"):
+		# Only blocks of this color that these spikes could be standing on.
+		if (
+			region is PaintedColorRegion
+			and region.affiliation == affiliation
+			and area.intersects(region.global_transform * region.bounds)
+		):
+			regions.append(region)
+	if regions.is_empty():
+		_notify_gradient_visuals()
+		return
 	for cell in get_used_cells():
 		var facing := Vector2(_cell_direction(cell))
 		var half := Vector2(tile_set.tile_size) * 0.5
@@ -271,8 +285,6 @@ func _refresh_gradient_materials() -> void:
 		var world_base := to_global(base)
 		var world_probe := to_global(base - facing * 0.5)
 		for region in regions:
-			if not region is PaintedColorRegion or region.affiliation != affiliation:
-				continue
 			var gradient: Dictionary = region.gradient_attachment(world_base, world_probe)
 			if gradient.is_empty():
 				continue

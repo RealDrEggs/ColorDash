@@ -73,6 +73,8 @@ var enabled := true
 var _yellow_amount := 1.0 # 0 = blue backdrop, 1 = yellow backdrop
 var _color_system: ColorSystemRoot
 var _swapping_to := -1 # player colour during a swap, -1 when not swapping
+var _sent_rects := PackedVector4Array()
+var _lights_sent := true
 
 @onready var _plain_frame: Color = ScreenFrame.border_color
 @onready var _sky: CanvasLayer = $Sky
@@ -177,6 +179,10 @@ func _send_blocks() -> void:
 	var view := to_screen.affine_inverse() * get_viewport().get_visible_rect()
 	var solid_rects := PackedVector4Array()
 	for region: PaintedColorRegion in get_tree().get_nodes_in_group("painted_color_regions"):
+		var to_world := region.get_global_transform()
+		# Off screen: nothing to update until it comes into view.
+		if not view.intersects(to_world * region.bounds.grow(4.0)):
+			continue
 		if not region.is_visible_in_tree():
 			continue
 		# A block is drawn solid slightly before it is active (colour swap preview).
@@ -188,7 +194,6 @@ func _send_blocks() -> void:
 			_show_filled(_block_material(region))
 		else:
 			_show_outline_only(_block_material(region), outline, region.modulate.a)
-		var to_world := region.get_global_transform()
 		for part in region.rectangles:
 			# One extra art pixel covers the block's outline.
 			var area := (to_world * part).grow(1.0)
@@ -199,7 +204,9 @@ func _send_blocks() -> void:
 				solid_rects.append(edges)
 
 	_material.set_shader_parameter("solid_count", solid_rects.size())
-	_material.set_shader_parameter("solid_rect", _filled(solid_rects))
+	if solid_rects != _sent_rects:
+		_sent_rects = solid_rects.duplicate()
+		_material.set_shader_parameter("solid_rect", _filled(solid_rects))
 	_material.set_shader_parameter("yellow_outline", inactive_yellow_outline)
 	_material.set_shader_parameter("blue_outline", inactive_blue_outline)
 	_material.set_shader_parameter("world_origin", view.position)
@@ -210,11 +217,15 @@ func _send_blocks() -> void:
 
 
 func _send_lights() -> void:
+	var lights := get_tree().get_nodes_in_group(LookLight.GROUP)
+	if lights.is_empty() and not _lights_sent:
+		return
+	_lights_sent = not lights.is_empty()
 	var to_screen := get_viewport().get_canvas_transform()
 	var view := to_screen.affine_inverse() * get_viewport().get_visible_rect()
 	var rects := PackedVector4Array()
 	var colors := PackedVector4Array()
-	for light: LookLight in get_tree().get_nodes_in_group(LookLight.GROUP):
+	for light: LookLight in lights:
 		var area := light.get_rect()
 		if rects.size() >= MAX_LIGHTS or not light.is_visible_in_tree():
 			continue
@@ -236,10 +247,7 @@ func _filled(list: PackedVector4Array) -> PackedVector4Array:
 
 
 func _block_material(region: PaintedColorRegion) -> ShaderMaterial:
-	for child in region.get_children():
-		if child is ColorRect:
-			return child.material as ShaderMaterial
-	return null
+	return region.surface_material
 
 
 ## Draws the block's outline solid and its fill as faded as `inactive_fill` says.
@@ -273,7 +281,15 @@ func _show_filled(material: ShaderMaterial) -> void:
 
 
 func _outline_spikes() -> void:
+	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	for layer: PaintedSpikeLayer in get_tree().get_nodes_in_group("spike_gradient_layers"):
+		if layer.tile_set == null:
+			continue
+		var cells := Rect2(layer.get_used_rect())
+		var cell_size := Vector2(layer.tile_set.tile_size)
+		var area := Rect2(cells.position * cell_size, cells.size * cell_size).grow(8.0)
+		if not view.intersects(layer.get_global_transform() * area):
+			continue
 		if layer.self_modulate.a > 0.99:
 			_show_spikes_filled(layer)
 		elif layer.affiliation == ColorState.Affiliation.BLUE:

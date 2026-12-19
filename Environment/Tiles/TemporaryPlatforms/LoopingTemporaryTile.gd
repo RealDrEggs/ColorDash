@@ -21,7 +21,7 @@ func _ready() -> void:
 	_shape.position = tile_size * 0.5
 	add_child(_shape)
 
-func place(next: Vector2, left: float, width: float) -> void:
+func place(next: Vector2, left: float, width: float, player_near := true) -> void:
 	# Wrapping happens off the playable strip. Never teleport a rider with it.
 	if absf(next.x-position.x) > maxf(width,8.0):
 		var player := PlayerLocator.get_player()
@@ -34,7 +34,10 @@ func place(next: Vector2, left: float, width: float) -> void:
 	_in_lane = active
 	visible = active
 	if is_instance_valid(_visual):
-		_visual.set_physics_process(active)
+		# A tile only has work to do while it is crumbling or the player can touch it.
+		var crumbling: bool = not _visual._active.is_empty()
+		_visual.set_physics_process(active and (player_near or crumbling))
+		set_physics_process(crumbling)
 	_sync_collision()
 
 func _physics_process(_delta: float) -> void:
@@ -44,5 +47,8 @@ func _sync_collision() -> void:
 	if not is_instance_valid(_shape) or not is_instance_valid(_visual):
 		return
 	var solid := _in_lane and _visual.get_cell_source_id(Vector2i.ZERO) >= 0
-	collision_layer = 2 if solid else 0
-	_shape.disabled = not solid
+	var layer := 2 if solid else 0
+	if collision_layer != layer:
+		collision_layer = layer
+	if _shape.disabled == solid:
+		_shape.disabled = not solid
