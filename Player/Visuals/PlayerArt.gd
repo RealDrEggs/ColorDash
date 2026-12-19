@@ -226,6 +226,9 @@ func _advance_animation(delta: float) -> void:
 func _show_frame() -> void:
 	if sprite_frames != null and sprite_frames.has_animation(animation):
 		texture = sprite_frames.get_frame_texture(animation, animation_frame)
+	if _dress != null:
+		var atlas := texture as AtlasTexture
+		_dress.set_shader_parameter("frame_origin", atlas.region.position if atlas != null else Vector2.ZERO)
 
 
 func _update_dress() -> void:

@@ -37,9 +37,11 @@ func trigger(cell: Vector2i) -> void:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	var player := PlayerLocator.get_player()
+	if _active.is_empty() and (player == null or _is_far_from(player)):
+		return
 	for state in _active.values():
 		state.touching = false
-	var player := PlayerLocator.get_player()
 	if player != null and not player.is_queued_for_deletion() and not player.get_death().is_dead:
 		_trigger_contacts(player)
 	if _active.is_empty():
@@ -59,6 +61,14 @@ func _physics_process(delta: float) -> void:
 			_active.erase(cell)
 	notify_runtime_tile_data_update()
 	queue_redraw()
+
+
+## Too far for any of these tiles to be touched, so there is nothing to do.
+func _is_far_from(player: PlayerRoot) -> bool:
+	var tiles := Rect2(get_used_rect())
+	var tile_size := Vector2(tile_set.tile_size)
+	var area := Rect2(tiles.position * tile_size, tiles.size * tile_size).grow(64.0)
+	return not area.has_point(to_local(player.global_position))
 
 
 func _trigger_contacts(player: PlayerRoot) -> void:

@@ -14,8 +14,13 @@ uniform float corner_radius = 0.0; // rounding of the picture corners, art pixel
 uniform vec4 border_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec4 line_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
+varying vec2 pixel; // screen position, so the four strips share one picture
+
+void vertex() {
+	pixel = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
 void fragment() {
-	vec2 pixel = UV * screen_size;
 	// Art pixels counted inward from the nearest screen edge on each axis
 	// (0 = outermost). Measured per edge so all four sides are equally thick.
 	vec2 from_edge = floor(min(pixel, screen_size - pixel) / pixel_size);

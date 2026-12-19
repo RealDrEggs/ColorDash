@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" uid="uid://c2qfc3m5xt77y" path="res://Environment/Tiles/SnowTerrain/DecorCutout.gdshader" id="2_mfr5i"]
 [ext_resource type="Script" uid="uid://cqsaq7h5v4hht" path="res://Environment/Tiles/OneWayPlatforms/PlankSupports.gd" id="4_6s4bv"]
+[ext_resource type="Script" path="res://Environment/Tiles/Terrain/Decoration.gd" id="5_deco"]
 [ext_resource type="Shader" uid="uid://cdoe8egpbi8es" path="res://Environment/Tiles/OneWayPlatforms/PlankCutout.gdshader" id="PlankCutout"]
 [ext_resource type="Texture2D" uid="uid://bems3bqld8yk5" path="res://Environment/Tiles/Adve/tiles.png" id="PlankTexture"]
 
@@ -2288,3 +2289,4 @@ z_index = 31
 z_as_relative = false
 tile_set = SubResource("TileSet_pmn10")
 collision_enabled = false
+script = ExtResource("5_deco")

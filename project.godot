@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Red&Blue"
+config/name="RedAndBlue"
 run/main_scene="res://Levels/Demo/DemoChapter.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 run/max_fps=60
@@ -25,6 +25,7 @@ PlayerLocator="*res://Player/Services/PlayerLocator.gd"
 RunControls="*res://UI/RunControls.gd"
 MovementDebug="*res://UI/MovementDebug.gd"
 ScreenFrame="*res://UI/ScreenFrame/ScreenFrame.tscn"
+ScreenLook="*res://UI/ScreenLook/ScreenLook.tscn"
 
 [display]
 

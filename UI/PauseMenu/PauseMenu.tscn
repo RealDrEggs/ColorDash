@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://UI/PauseMenu/PauseMenu.gd" id="1_menu"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 84
+visible = false
+script = ExtResource("1_menu")
+
+[node name="Art" type="Node2D" parent="."]
+texture_filter = 1
+scale = Vector2(8, 8)
+
+[node name="Icons" type="Node2D" parent="."]
+texture_filter = 1
+scale = Vector2(6, 6)
+
+[node name="Words" type="Node2D" parent="."]

@@ -13,5 +13,29 @@ script = ExtResource("1_frame")
 [node name="Frame" type="ColorRect" parent="."]
 material = SubResource("ShaderMaterial_frame")
 offset_right = 1920.0
+offset_bottom = 54.0
+mouse_filter = 2
+
+[node name="FrameBottom" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_frame")
+offset_left = 0.0
+offset_top = 1026.0
+offset_right = 1920.0
 offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="FrameLeft" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_frame")
+offset_left = 0.0
+offset_top = 54.0
+offset_right = 54.0
+offset_bottom = 1026.0
+mouse_filter = 2
+
+[node name="FrameRight" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_frame")
+offset_left = 1866.0
+offset_top = 54.0
+offset_right = 1920.0
+offset_bottom = 1026.0
 mouse_filter = 2

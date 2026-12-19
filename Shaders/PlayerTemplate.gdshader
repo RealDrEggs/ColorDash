@@ -25,6 +25,11 @@ uniform bool block_tint_enabled = false;
 uniform vec4 block_tint_color : source_color = vec4(0.95, 0.5, 0.15, 1.0);
 uniform float block_tint_opacity : hint_range(0.0, 1.0) = 0.45;
 
+// Top-left pixel of the frame being shown on the sprite sheet (PlayerArt sets it).
+// At some in-between screen positions the edge of the sprite reads one pixel outside
+// its frame, which showed the frame above as a thin dark line over the head.
+uniform vec2 frame_origin = vec2(0.0);
+
 varying vec4 sprite_tint;
 
 void vertex() {
@@ -32,7 +37,8 @@ void vertex() {
 }
 
 void fragment() {
-    vec2 texel_uv = (floor(UV / TEXTURE_PIXEL_SIZE) + vec2(0.5)) * TEXTURE_PIXEL_SIZE;
+    vec2 texel = clamp(floor(UV / TEXTURE_PIXEL_SIZE), frame_origin, frame_origin + vec2(15.0));
+    vec2 texel_uv = (texel + vec2(0.5)) * TEXTURE_PIXEL_SIZE;
     vec4 source = texture(TEXTURE, texel_uv);
     float value = max(source.r, max(source.g, source.b));
     float alpha = source.a;
@@ -40,7 +46,7 @@ void fragment() {
     if (source.a > 0.5 && value < 0.12) {
         // Detect only outside border pixels, retaining eyes and interior details.
         // Clamp samples to the 16x16 frame so neighboring atlas frames cannot bleed.
-        vec2 local_pixel = mod(floor(UV / TEXTURE_PIXEL_SIZE), vec2(16.0));
+        vec2 local_pixel = texel - frame_origin;
         float neighbor_alpha = 1.0;
         for (int y = -1; y <= 1; y++) {
             for (int x = -1; x <= 1; x++) {

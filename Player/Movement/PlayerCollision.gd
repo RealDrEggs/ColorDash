@@ -293,6 +293,40 @@ func solid_at(
 	return false
 
 
+## Lifts the player onto a one-way platform their feet only just missed, instead
+## of letting them fall through it.
+func catch_one_way() -> void:
+	var limit := 0
+	if state.StateMachineState == player.StNormal and state.Speed.y >= 0.0:
+		limit = player.OneWayCatchHeight
+	elif state.StateMachineState == player.StDash and state.DashDir.y == 0.0:
+		limit = player.OneWayDashCatchHeight if state.DashDir.x != 0.0 else 0
+	if limit == 0 or not _inside_one_way_tile(Vector2.ZERO) or OnGround():
+		return
+	for lift in range(1, limit + 1):
+		var offset := Vector2(0, -lift)
+		if solid_at(offset):
+			return
+		if _on_ground_at(offset) and not _inside_one_way_tile(offset):
+			player.global_position.y -= lift
+			yRemainder = 0.0
+			return
+
+
+func _inside_one_way_tile(offset: Vector2) -> bool:
+	var collider := player.get_node("CollisionShape2D") as CollisionShape2D
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = collider.shape
+	query.transform = collider.global_transform
+	query.transform.origin += offset
+	query.collision_mask = player.collision_mask
+	query.exclude = [player.get_rid()]
+	for hit in player.get_world_2d().direct_space_state.intersect_shape(query, 64):
+		if hit.collider is TileMapLayer and _one_way_hit(hit):
+			return true
+	return false
+
+
 func _one_way_hit(hit: Dictionary) -> bool:
 	if hit.collider is TileMapLayer:
 		var layer: TileMapLayer = hit.collider

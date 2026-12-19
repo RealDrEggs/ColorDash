@@ -10,6 +10,9 @@ var is_active: bool = true
 var rectangles: Array[Rect2] = []
 var collision_shapes: Array[CollisionShape2D] = []
 var color_system: ColorSystemRoot
+var bounds := Rect2() ## Around all the rectangles.
+var surface_material: ShaderMaterial
+var _corners_queued := false
 
 
 func configure(rects: Array[Rect2], color_id: int, opacity: float) -> void:
@@ -89,7 +92,7 @@ func _set_visual(active: bool) -> void:
 func _build_visual() -> void:
 	if rectangles.is_empty():
 		return
-	var bounds := rectangles[0]
+	bounds = rectangles[0]
 	for rectangle in rectangles:
 		bounds = bounds.merge(rectangle)
 	var preset: ShaderMaterial = (
@@ -109,71 +112,72 @@ func _build_visual() -> void:
 		effect.set_shader_parameter("shape_distance", distance)
 		effect.set_shader_parameter("distance_size", Vector2(distance.get_size()))
 	surface.material = effect
+	surface_material = effect
 	add_child(surface)
 
 
-func _make_distance_texture(bounds: Rect2) -> ImageTexture:
+func _make_distance_texture(area: Rect2) -> ImageTexture:
 	# Build once when painted cells change. Two chamfer passes keep cost linear
 	# in island area; no texture work happens during movement or color swaps.
+	# Written out longhand because it runs for every pixel while a level starts.
 	const PAD := 4
-	var size := Vector2i(bounds.size) + Vector2i(PAD * 2, PAD * 2)
+	const FAR := 100000.0
+	var size := Vector2i(area.size) + Vector2i(PAD * 2, PAD * 2)
+	# One spare pixel all around, so neighbors never need a range check.
+	var row := size.x + 2
 	var inside := PackedByteArray()
-	inside.resize(size.x * size.y)
+	inside.resize(row * (size.y + 2))
+	for rectangle in rectangles:
+		var corner := Vector2i(rectangle.position - area.position) + Vector2i(PAD + 1, PAD + 1)
+		for y in range(corner.y, corner.y + int(rectangle.size.y)):
+			for x in range(corner.x, corner.x + int(rectangle.size.x)):
+				inside[y * row + x] = 1
 	var distance := PackedFloat32Array()
 	distance.resize(inside.size())
-	for y in range(size.y):
-		for x in range(size.x):
-			var point := bounds.position + Vector2(x - PAD + 0.5, y - PAD + 0.5)
-			for rectangle in rectangles:
-				if rectangle.has_point(point):
-					inside[y * size.x + x] = 1
-					break
-	for y in range(size.y):
-		for x in range(size.x):
-			var index := y * size.x + x
-			distance[index] = 100000.0
-			for step in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var neighbor: Vector2i = Vector2i(x, y) + step
-				if (
-					neighbor.x >= 0
-					and neighbor.x < size.x
-					and neighbor.y >= 0
-					and neighbor.y < size.y
-					and inside[index] != inside[neighbor.y * size.x + neighbor.x]
-				):
-					distance[index] = 0.5
-	for direction in [1, -1]:
-		var ys := range(size.y) if direction == 1 else range(size.y - 1, -1, -1)
-		var xs := range(size.x) if direction == 1 else range(size.x - 1, -1, -1)
-		for y in ys:
-			for x in xs:
-				var index: int = y * size.x + x
-				for offset in [
-					Vector2i(-direction, 0),
-					Vector2i(0, -direction),
-					Vector2i(-direction, -direction),
-					Vector2i(direction, -direction)
-				]:
-					var n: Vector2i = Vector2i(x, y) + offset
-					if n.x >= 0 and n.x < size.x and n.y >= 0 and n.y < size.y:
-						distance[index] = minf(
-							distance[index], distance[n.y * size.x + n.x] + Vector2(offset).length()
-						)
-	for index in range(distance.size()):
-		if inside[index]:
-			distance[index] = -distance[index]
+	distance.fill(FAR)
+	for y in range(1, size.y + 1):
+		for index in range(y * row + 1, y * row + 1 + size.x):
+			var here := inside[index]
+			if (
+				here != inside[index - 1]
+				or here != inside[index + 1]
+				or here != inside[index - row]
+				or here != inside[index + row]
+			):
+				distance[index] = 0.5
+	var diagonal := Vector2.ONE.length()
+	for step: int in [1, -1]:
+		var first := row + 1 if step == 1 else size.y * row + size.x
+		for y in size.y:
+			var index := first + y * row * step
+			for x in size.x:
+				var best := distance[index]
+				if best > 0.5:
+					var above := index - row * step
+					best = minf(best, distance[index - step] + 1.0)
+					best = minf(best, distance[above] + 1.0)
+					best = minf(best, distance[above - step] + diagonal)
+					best = minf(best, distance[above + step] + diagonal)
+					distance[index] = best
+				index += step
+	var result := PackedFloat32Array()
+	for y in range(1, size.y + 1):
+		for index in range(y * row + 1, y * row + 1 + size.x):
+			if inside[index]:
+				distance[index] = -distance[index]
+		result.append_array(distance.slice(y * row + 1, y * row + 1 + size.x))
 	var image := Image.create_from_data(
-		size.x, size.y, false, Image.FORMAT_RF, distance.to_byte_array()
+		size.x, size.y, false, Image.FORMAT_RF, result.to_byte_array()
 	)
 	return ImageTexture.create_from_image(image)
 
 
 func gradient_attachment(world_base: Vector2, world_probe: Vector2) -> Dictionary:
 	var probe := to_local(world_probe)
+	if not bounds.has_point(probe):
+		return {}
 	var contains := false
-	var bounds := rectangles[0]
 	for rectangle in rectangles:
-		bounds = bounds.merge(rectangle)
 		contains = contains or rectangle.has_point(probe)
 	if not contains:
 		return {}
@@ -186,12 +190,18 @@ func gradient_attachment(world_base: Vector2, world_probe: Vector2) -> Dictionar
 	}
 
 
+## Every spike layer asks for this when a level starts, so do it once for all of them.
 func refresh_spike_corners() -> void:
+	if _corners_queued:
+		return
+	_corners_queued = true
+	_refresh_spike_corners_now.call_deferred()
+
+
+func _refresh_spike_corners_now() -> void:
+	_corners_queued = false
 	if not is_inside_tree() or rectangles.is_empty():
 		return
-	var bounds := rectangles[0]
-	for rectangle in rectangles:
-		bounds = bounds.merge(rectangle)
 	var corners := [
 		bounds.position,
 		Vector2(bounds.end.x, bounds.position.y),
@@ -203,6 +213,11 @@ func refresh_spike_corners() -> void:
 		if not layer is PaintedSpikeLayer or layer.tile_set == null:
 			continue
 		if layer.affiliation != affiliation or not layer.enabled or not layer.is_visible_in_tree():
+			continue
+		var cells := Rect2(layer.get_used_rect())
+		var tile := Vector2(layer.tile_set.tile_size)
+		var area: Rect2 = Rect2(cells.position * tile, cells.size * tile).grow(tile.x)
+		if not (layer.global_transform * area).intersects(global_transform * bounds):
 			continue
 		for cell in layer.get_used_cells():
 			var facing := Vector2(layer._cell_direction(cell))
@@ -221,5 +236,4 @@ func refresh_spike_corners() -> void:
 			for index in range(4):
 				if local_base.distance_to(corners[index]) <= reach:
 					pins[index] = 1.0
-	var surface := get_child(get_child_count() - 1) as ColorRect
-	(surface.material as ShaderMaterial).set_shader_parameter("pinned_corners", pins)
+	surface_material.set_shader_parameter("pinned_corners", pins)
