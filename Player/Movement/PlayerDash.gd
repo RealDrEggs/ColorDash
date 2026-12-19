@@ -44,6 +44,10 @@ func DashBegin() -> void:
 	state.ultraGroundGraceTimer = 0.0
 	state.dashStartedOnGround = (state.onGround)
 
+	# A dash ends the jump before it. Otherwise that jump's speed came back for a
+	# moment when the dash ended: a hop in mid-air after a jump-then-dash.
+	state.varJumpTimer = 0.0
+
 	state.wavedashJumpTimer = 0.0
 	state.dash_landed_from_air = false
 	state.dash_refilled_after_air_landing = false

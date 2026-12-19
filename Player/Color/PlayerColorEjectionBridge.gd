@@ -4,6 +4,7 @@ class_name PlayerColorEjectionBridge
 const ACTION_LEFT: StringName = &"LEFT"
 const ACTION_RIGHT: StringName = &"RIGHT"
 const ACTION_JUMP: StringName = &"JUMP"
+const ACTION_DASH: StringName = &"DASH"
 const ACTION_DOWN: StringName = &"DOWN"
 
 enum ExitPhase { NONE, HOP, NO_HOP, BLOCK_JUMP }
@@ -51,6 +52,8 @@ var _travel_correction_x: float = 0.0
 
 @export_group("Exit Hop And Jump")
 
+## How long a jump or dash pressed during the ride is remembered for the exit,
+## and how long after the exit the exit jump still works (s).
 @export_range(0.0, 0.5, 0.01) var ejection_jump_window: float = 0.10
 ## Extra horizontal speed on the single exit jump, added after ordinary Jump H Boost.
 @export_range(0.0, 100.0, 1.0) var exit_jump_h_boost: float = 20.0
@@ -71,6 +74,7 @@ var _last_ejection_result: Dictionary = {}
 var _last_travel_speed: float = 0.0
 
 var _ejection_jump_buffer_timer: float = 0.0
+var _ejection_dash_buffer_timer: float = 0.0
 var _ejection_source_regions: Array[Node] = []
 
 
@@ -110,6 +114,9 @@ func _input(event: InputEvent) -> void:
 	if not is_color_transaction_active:
 		return
 
+	if event.is_action_pressed(ACTION_DASH):
+		_ejection_dash_buffer_timer = ejection_jump_window
+
 	if not event.is_action_pressed(ACTION_JUMP):
 		return
 
@@ -120,6 +127,7 @@ func _process(delta: float) -> void:
 	_exit_protection_left = maxf(0.0, _exit_protection_left - delta)
 	if _ejection_jump_buffer_timer > 0.0:
 		_ejection_jump_buffer_timer = maxf(0.0, _ejection_jump_buffer_timer - delta)
+	_ejection_dash_buffer_timer = maxf(0.0, _ejection_dash_buffer_timer - delta)
 
 
 func begin_color_transaction() -> void:
@@ -143,6 +151,7 @@ func begin_color_transaction() -> void:
 	# Capture a jump just before the swap too. The ordinary input helper is
 	# suspended during travel, so this bridge owns the timed exit buffer.
 	_ejection_jump_buffer_timer = minf(state.jump_buffer_timer, ejection_jump_window)
+	_ejection_dash_buffer_timer = minf(state.dash_buffer_timer, ejection_jump_window)
 
 	_pre_speed = (state.Speed)
 	_entry_velocity = _velocity_after_dash(state)
@@ -177,6 +186,7 @@ func cancel_color_transaction() -> void:
 		_refresh_jump_input_memory()
 
 	_ejection_jump_buffer_timer = 0.0
+	_ejection_dash_buffer_timer = 0.0
 
 	_restore_player_physics()
 
@@ -406,6 +416,7 @@ func finish_color_transaction(had_overlap: bool) -> void:
 		CelesteSpike.check_player(player, true)
 	if player.get_death().is_dead:
 		_ejection_jump_buffer_timer = 0.0
+		_ejection_dash_buffer_timer = 0.0
 
 		_restore_player_physics()
 
@@ -451,6 +462,11 @@ func finish_color_transaction(had_overlap: bool) -> void:
 			exit_phase = ExitPhase.HOP
 			state.Speed.y = -maxf(0.0, exit_speed)
 			state.onGround = false
+		# The player's own dash memory stands still during the ride, so an early
+		# press would fire at the exit however long ago it was. Forget it unless
+		# it is as fresh as a remembered jump has to be.
+		if _ejection_dash_buffer_timer <= 0.0:
+			player.movement.player_input.consume_dash()
 		var buffered_jump := _ejection_jump_buffer_timer > 0.0
 		_refresh_jump_input_memory()
 		if buffered_jump:
@@ -470,6 +486,7 @@ func finish_color_transaction(had_overlap: bool) -> void:
 		_refresh_jump_input_memory()
 
 	_ejection_jump_buffer_timer = 0.0
+	_ejection_dash_buffer_timer = 0.0
 
 	_restore_player_physics()
 
@@ -575,6 +592,10 @@ func try_exit_jump() -> bool:
 	if _exit_window_left <= 0.0 or not exit_phase in [ExitPhase.HOP, ExitPhase.NO_HOP]:
 		return false
 	var state := player.movement.movement_state
+	# Dash + jump together is a super jump off the block, like on the ground.
+	# Leave the jump press for the dash that starts this frame.
+	if state.jump_pressed and player.movement.player_dash.CanDash():
+		return false
 	if not state.jump_pressed or not player.movement.player_posture.set_ducking(false):
 		return false
 	state.Speed.x = _controlled_horizontal_speed(state.Speed.x)
