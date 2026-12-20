@@ -3,6 +3,8 @@ extends Node2D
 @export var rooms_path: NodePath = NodePath("../Rooms")
 @export var finish_area_path: NodePath = NodePath("Area2D")
 @export var records_path := "user://chapter_records.cfg"
+## Best time of each room. The HUD shows whether a room was faster or slower.
+@export var room_records_path := "user://room_records.cfg"
 @export_file("*.tscn") var replay_scene_path := ""
 @export_file("*.tscn") var alternate_scene_path := ""
 @export var alternate_button_text := ""
@@ -53,6 +55,10 @@ func _ready() -> void:
 		_area.monitoring = true
 		_area.body_entered.connect(_try_finish)
 	PlayerEvents.player_died.connect(_on_death)
+	var splits := preload("res://Levels/ChapterCompletion/RoomSplits.gd").new()
+	splits.name = "RoomSplits"
+	splits.setup(self, _manager, room_records_path)
+	add_child(splits)
 	_build_screen()
 	_build_start_prompt()
 	_sync_finish()
