@@ -9,7 +9,9 @@
 [ext_resource type="PackedScene" path="res://Environment/Tiles/Spikes/YellowSpikes.tscn" id="7_a510b"]
 [ext_resource type="PackedScene" path="res://Environment/Tiles/Spikes/BlueSpikes.tscn" id="8_yfohh"]
 [ext_resource type="PackedScene" uid="uid://pgtc0j8d1or0" path="res://Environment/Tiles/TemporaryPlatforms/TemporaryPlatforms.tscn" id="9_uckh8"]
-[ext_resource type="Shader" path="res://Shaders/Snow.gdshader" id="10_k1ox2"]
+[ext_resource type="Shader" uid="uid://oqb5nxm3obm6" path="res://Shaders/Snow.gdshader" id="10_k1ox2"]
+[ext_resource type="Shader" uid="uid://vmktflfesfb8" path="res://Levels/Chapter_1/Pixelate.gdshader" id="11_xe3op"]
+[ext_resource type="Texture2D" uid="uid://cjx1qxc8stsh0" path="res://Art/download (1).png" id="12_xe3op"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_chx2l"]
 shader = ExtResource("10_k1ox2")
@@ -26,6 +28,11 @@ shader_parameter/speed_variation = 0.15
 shader_parameter/pixel_size = 3.0
 shader_parameter/cell_size = 92.0
 shader_parameter/snow_color = Color(1, 1, 1, 0.5411765)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grprj"]
+shader = ExtResource("11_xe3op")
+shader_parameter/amount = 32.0
+shader_parameter/sheet_frames = Vector2(1, 1)
 
 [node name="Ch1_L0C" type="Node2D" unique_id=804956699]
 
@@ -65,5 +72,11 @@ z_index = 100
 material = SubResource("ShaderMaterial_chx2l")
 offset_right = 320.0
 offset_bottom = 184.0
+
+[node name="Download(1)" type="Sprite2D" parent="." unique_id=1121463110]
+material = SubResource("ShaderMaterial_grprj")
+position = Vector2(48.000008, 127.999985)
+scale = Vector2(0.031249987, 0.028125001)
+texture = ExtResource("12_xe3op")
 
 [editable path="Environment/Terrain"]

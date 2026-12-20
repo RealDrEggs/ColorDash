@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://cneyc1m4xgxk1"]
+
+[ext_resource type="Script" uid="uid://bi1rr552ndbo4" path="res://UI/HUD/HUD.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://dvxhp3gh7nqv" path="res://UI/HUD/HudBox.gd" id="2_box"]
+[ext_resource type="Shader" uid="uid://ucr5bjhusywt" path="res://UI/ScreenFrame/ScreenFrame.gdshader" id="3_frame"]
+[ext_resource type="Script" uid="uid://bbgbluouky5g0" path="res://UI/HUD/HudText.gd" id="4_text"]
+
+[sub_resource type="Gradient" id="Gradient_sky"]
+colors = PackedColorArray(0.043, 0.078, 0.2, 1, 0.184, 0.333, 0.529, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
+gradient = SubResource("Gradient_sky")
+width = 4
+fill_to = Vector2(0, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_frame"]
+shader = ExtResource("3_frame")
+shader_parameter/screen_size = Vector2(1920, 1080)
+shader_parameter/pixel_size = 6.0
+shader_parameter/frame_width = 8.0
+shader_parameter/line_width = 1.0
+shader_parameter/corner_radius = 0.0
+shader_parameter/border_color = Color(0, 0, 0, 1)
+shader_parameter/line_color = Color(1, 1, 1, 1)
+
+[node name="HUD" type="CanvasLayer" unique_id=526143657]
+layer = 86
+script = ExtResource("1_hud")
+
+[node name="Preview" type="Node2D" parent="." unique_id=942480275]
+
+[node name="Sky" type="TextureRect" parent="Preview" unique_id=1926315869]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_sky")
+expand_mode = 1
+
+[node name="Frame" type="ColorRect" parent="Preview" unique_id=1789430312]
+material = SubResource("ShaderMaterial_frame")
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="Timer" type="Node2D" parent="." unique_id=1917656110]
+position = Vector2(8, 29)
+
+[node name="Panel" type="Control" parent="Timer" unique_id=218330897]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 384.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("2_box")
+fill_color = Color(0.0012321187, 0.02835711, 0.06602607, 1)
+
+[node name="TagBox" type="Control" parent="Timer" unique_id=1548331249]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 6.0
+offset_right = 126.0
+offset_bottom = 42.0
+mouse_filter = 2
+script = ExtResource("2_box")
+outline_width = 0
+edge_width = 0
+fill_color = Color(1, 1, 1, 1)
+
+[node name="TagText" type="Control" parent="Timer" unique_id=2135640503]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 38.0
+offset_top = 6.0
+offset_right = 110.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("4_text")
+color = Color(0.003921569, 0.078431375, 0.14117648, 1)
+
+[node name="TimeText" type="Control" parent="Timer" unique_id=1511885698]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 48.0
+offset_top = 40.0
+offset_right = 294.0
+offset_bottom = 104.0
+mouse_filter = 2
+script = ExtResource("4_text")
+text = "01:23.456"
+font_size = 64
+small_font_size = 48
+
+[node name="TimeText2" type="Control" parent="Timer" unique_id=891821397]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 244.0
+offset_top = 18.0
+offset_right = 355.0
+offset_bottom = 42.0
+mouse_filter = 2
+script = ExtResource("4_text")
+text = "+ 0.12.000"
+font_size = 24
+small_font_size = 24
