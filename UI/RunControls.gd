@@ -17,6 +17,7 @@ func _ready() -> void:
  layer.add_child(_hint)
  _hint.hide()
  add_child(preload("res://UI/PauseMenu/PauseMenu.tscn").instantiate())
+ add_child(preload("res://UI/HUD/HUD.tscn").instantiate())
 
 func _notification(what: int) -> void:
  if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
