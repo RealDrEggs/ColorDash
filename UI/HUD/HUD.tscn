@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dvxhp3gh7nqv" path="res://UI/HUD/HudBox.gd" id="2_box"]
 [ext_resource type="Shader" uid="uid://ucr5bjhusywt" path="res://UI/ScreenFrame/ScreenFrame.gdshader" id="3_frame"]
 [ext_resource type="Script" uid="uid://bbgbluouky5g0" path="res://UI/HUD/HudText.gd" id="4_text"]
+[ext_resource type="Script" path="res://UI/HUD/HudDigits.gd" id="5_digits"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 colors = PackedColorArray(0.043, 0.078, 0.2, 1, 0.184, 0.333, 0.529, 1)
@@ -99,7 +100,6 @@ offset_top = 18.0
 offset_right = 355.0
 offset_bottom = 42.0
 mouse_filter = 2
-script = ExtResource("4_text")
+script = ExtResource("5_digits")
 text = "+ 0.12.000"
-font_size = 24
-small_font_size = 24
+digit_height = 24

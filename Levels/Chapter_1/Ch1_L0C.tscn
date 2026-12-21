@@ -31,7 +31,7 @@ shader_parameter/snow_color = Color(1, 1, 1, 0.5411765)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_grprj"]
 shader = ExtResource("11_xe3op")
-shader_parameter/amount = 32.0
+shader_parameter/amount = 28.0000012825
 shader_parameter/sheet_frames = Vector2(1, 1)
 
 [node name="Ch1_L0C" type="Node2D" unique_id=804956699]
@@ -75,7 +75,7 @@ offset_bottom = 184.0
 
 [node name="Download(1)" type="Sprite2D" parent="." unique_id=1121463110]
 material = SubResource("ShaderMaterial_grprj")
-position = Vector2(48.000008, 127.999985)
+position = Vector2(88, 104)
 scale = Vector2(0.031249987, 0.028125001)
 texture = ExtResource("12_xe3op")
 
