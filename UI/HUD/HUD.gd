@@ -9,6 +9,7 @@ extends CanvasLayer
 ##   TagText  - the label
 ##   TimeText - the time of the whole run
 ##   TimeText2 - how much faster or slower the last room was than its best time
+##               (drawn with the digit picture Digits12.png, not the font)
 ## Move Timer to move them all together.
 ##
 ## `Preview` stands in for the game picture and the screen frame, so the look can
@@ -41,11 +42,16 @@ func _process(_delta: float) -> void:
 		and not (menu != null and menu.visible)
 		and not (finish != null and finish.finished)
 	)
-	# For now this only mirrors the chapter's own clock, to get a feel for it in game.
-	if finish != null:
+	# With practice flags up (F1, F2), the clock and the difference are the ones of
+	# the stretch between the flags. Otherwise they are the chapter's and the room's.
+	var practice := get_tree().get_first_node_in_group("practice_run")
+	var practising: bool = practice != null and practice.active
+	if practising:
+		show_time(practice.time)
+	elif finish != null:
 		show_time(finish.current_time)
 	# Outside a chapter there are no room times, and the preview text stays.
-	var splits := get_tree().get_first_node_in_group("room_splits")
+	var splits: Node = practice if practising else get_tree().get_first_node_in_group("room_splits")
 	if splits != null and _room_text != null:
 		_room_text.visible = splits.has_delta
 		if splits.has_delta:
