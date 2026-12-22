@@ -3,6 +3,10 @@ extends Node2D
 @export var rooms_path: NodePath = NodePath("../Rooms")
 @export var finish_area_path: NodePath = NodePath("Area2D")
 @export var records_path := "user://chapter_records.cfg"
+## Best time of each room. The HUD shows whether a room was faster or slower.
+@export var room_records_path := "user://room_records.cfg"
+## The fastest try at each room, drawn in the room as a dotted best line.
+@export var room_ghosts_path := "user://room_ghosts"
 @export_file("*.tscn") var replay_scene_path := ""
 @export_file("*.tscn") var alternate_scene_path := ""
 @export var alternate_button_text := ""
@@ -16,6 +20,14 @@ var total_strawberries := 0
 var current_time := 0.0
 var best_time := -1.0
 var finished := false
+## True once practice flags were used in this run (see PracticeRun). Such a run can
+## respawn anywhere, so the chapter's best time is not saved. A restart (hold R)
+## clears it.
+var practice_used := false
+## True while practice flags are up. Room times and best lines are not saved then,
+## and the room's best line makes way for the practice line. Removing the flags
+## (F4) ends it, and rooms count again from the next room on.
+var practice_on := false
 var _started_msec := -1
 var _manager: Node
 var _last_room: Node2D
@@ -53,6 +65,17 @@ func _ready() -> void:
 		_area.monitoring = true
 		_area.body_entered.connect(_try_finish)
 	PlayerEvents.player_died.connect(_on_death)
+	var splits := preload("res://Levels/ChapterCompletion/RoomSplits.gd").new()
+	splits.name = "RoomSplits"
+	splits.setup(self, _manager, room_records_path)
+	add_child(splits)
+	var best_line := preload("res://Player/Ghost/RoomGhost.tscn").instantiate()
+	best_line.setup(self, _manager, splits, room_ghosts_path)
+	add_child(best_line)
+	var practice := preload("res://Levels/Practice/PracticeRun.gd").new()
+	practice.name = "PracticeRun"
+	practice.setup(self, _manager, best_line)
+	add_child(practice)
 	_build_screen()
 	_build_start_prompt()
 	_sync_finish()
@@ -68,6 +91,19 @@ func _wait_for_play() -> void:
 	_refresh_start_hint()
 	_start_prompt.show()
 	_start_prompt.get_node("Shade/Center/Content/Play").grab_focus()
+
+
+## Start on a controller begins the run too. A presses the Play button itself.
+func _input(event: InputEvent) -> void:
+	if _start_prompt == null or not _start_prompt.visible or _play_accepted:
+		return
+	if (
+		event is InputEventJoypadButton
+		and event.pressed
+		and event.button_index == JOY_BUTTON_START
+	):
+		get_viewport().set_input_as_handled()
+		_accept_play()
 
 
 func _accept_play() -> void:
@@ -250,7 +286,7 @@ func finish_run() -> void:
 	if progress != null:
 		progress.call("complete_level", _manager.player, _manager._current_room)
 		strawberries_collected = progress.earned_count
-	var new_best := best_time < 0.0 or current_time < best_time
+	var new_best := not practice_used and (best_time < 0.0 or current_time < best_time)
 	if new_best:
 		best_time = current_time
 		var records := ConfigFile.new()
