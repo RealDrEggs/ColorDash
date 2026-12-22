@@ -1,10 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ux2sxcse2l22"]
 
-[ext_resource type="Script" path="res://Environment/ColorTether/ColorTether.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://sejl6fx1i8qx" path="res://Environment/ColorTether/ColorTether.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://UI/Tutorial/KenneyPixel16/Icons/PS4/CIRCLE.tres" id="2_sprite"]
 
-[node name="ColorTether" type="Node2D"]
+[node name="ColorTether" type="Node2D" unique_id=1285373899]
 script = ExtResource("1_script")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1633101327]
+modulate = Color(0.84, 0.13, 0.13, 1)
 texture = ExtResource("2_sprite")
